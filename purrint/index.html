@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#faf9fc" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Purrint · Print desk</title>
+    <meta
+      name="description"
+      content="A local-first workspace for Bluetooth thermal printers. Discover printers, send notes and QR codes, and manage print webhooks."
+    />
+    <link rel="icon" href="./icon.png" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to workspace</a>
+    <aside id="sidebar">
+      <div class="brand">
+        <img alt="" src="./icon.png" width="43" height="43" /><span
+          >purrint<span class="brand-dot">.</span></span
+        >
+      </div>
+      <nav aria-label="Workspace navigation" id="nav"></nav>
+      <div class="side-bottom">
+        <div class="helper-card">
+          <div class="plug-spot" data-icon="plug"></div>
+          <strong>Local helper</strong>
+          <p id="helper-blurb">Connect your Bluetooth printers to this desk.</p>
+          <button class="side-download" data-action="setup">
+            <span data-icon="download"></span> Helper setup
+          </button>
+        </div>
+        <div class="side-foot">
+          <span data-icon="chip"></span> Local-first workspace
+        </div>
+      </div>
+    </aside>
+    <div id="shade" hidden></div>
+    <div class="shell">
+      <header>
+        <button
+          class="icon-btn mobile-only"
+          data-action="menu"
+          aria-label="Open navigation"
+        >
+          <span data-icon="menu"></span>
+        </button>
+        <div class="crumb">
+          <span data-icon="layout"></span><span>Workspace</span><b>/</b
+          ><strong id="crumb">Overview</strong>
+        </div>
+        <div class="header-tools">
+          <span id="mode"></span><span class="vr"></span
+          ><button
+            class="help"
+            data-action="setup"
+            aria-label="Open setup guide"
+          >
+            <span data-icon="help"></span><span>Setup guide</span>
+          </button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <dialog id="modal"><div id="modal-body"></div></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript
+      >Enable JavaScript to use Print Desk.
+      <a href="./purrint-desk.pyz" download>Download the local helper</a
+      >.</noscript
+    >
+  </body>
+</html>
