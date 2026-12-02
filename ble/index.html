@@ -1,0 +1,545 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#eef1f6">
+<title>Fieldbook — BLE device explorer</title>
+<meta name="description" content="Pair Bluetooth Low Energy devices, inspect their services, and identify thermal printers from observable evidence.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232e55e9'/%3E%3Cpath d='m9 10 14 13-7 5V4l7 5L9 22' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>:root{font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#19263b;background:#f4f6f9;--ink:#152238;--quiet:#526176;--line:#dde3eb;--blue:#2856db;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;font-size:16px;line-height:1.48}button,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #648dff;outline-offset:3px}button{color:inherit}a{color:#264dbb;text-underline-offset:3px}svg.ico{width:1.18em;height:1.18em;flex:none;display:inline-block;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}span[data-icon]{display:inline-flex;align-items:center}.wrap{width:min(1216px,calc(100% - 80px));margin-inline:auto}header{background:#fff;border-bottom:1px solid var(--line)}.bar,.header-right,.brand,.guidebtn,.local,.hero-actions,.panel-head,.panel-head h3,.workspace-head,.switch,.switch button,.primary,.options,.list-note,.eyebrow,footer>span,footer a,.subbtn,.status,.hint-title,.dialog-head,.report-head,.tabs,.kicker{display:flex;align-items:center}
+.bar{height:68px;justify-content:space-between}.brand{gap:10px;color:var(--ink);font-size:1.46rem;font-weight:730;letter-spacing:-.065em;text-decoration:none}.logomark{height:32px;width:32px;border-radius:9px;justify-content:center;background:#2854e5;color:white}.logomark svg{width:23px;height:23px}.header-right{gap:22px;font-size:.875rem}.local{gap:8px;color:#596577}.local i{height:7px;width:7px;border-radius:50%;background:#378166}.divider{height:20px;width:1px;background:var(--line)}.guidebtn,.options,.iconbtn{border:0;background:none}.guidebtn{gap:8px;font-weight:580;padding:6px 0}.guidebtn:hover,.subbtn:hover,footer a:hover{color:var(--blue)}main{padding-top:26px}.hero{position:relative;isolation:isolate;min-height:260px;color:white;overflow:hidden;border-radius:18px;background:#101f3a}.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.hero-content{width:54%;padding:30px 0 32px 38px}.eyebrow,.kicker{font:600 .76rem var(--mono);letter-spacing:.12em;text-transform:uppercase;gap:8px}.eyebrow.light{color:#bed1fd}.hero h1{font-size:clamp(2.4rem,4vw,3.75rem);line-height:1;letter-spacing:-.066em;margin:13px 0 12px}.hero p{font-size:1rem;color:#c5d2e8;max-width:400px;margin:0;line-height:1.5}.hero-actions{gap:16px;margin-top:22px}.primary,.subbtn,.switch button,.options,.iconbtn{border-radius:8px;font-weight:600;font-size:.875rem}.primary{background:#4069fa;color:#fff;border:1px solid #5b7eff;gap:7px;padding:10px 16px;box-shadow:0 2px 6px #0002}.primary:hover{background:#345be0}.options{color:#d8e4f9;gap:7px;padding:9px 4px}.options:hover{color:white}.workspace-head{justify-content:space-between;margin:27px 0 17px;gap:14px}.workspace-head h2,.dialog-head h2{font-size:1.5rem;line-height:1.22;letter-spacing:-.045em;margin:0}.muted,.list-note,.small{color:var(--quiet)}.workspace-head p{font-size:.91rem;margin:4px 0 0}.switch{gap:3px;background:#e9edf3;border:1px solid #dfe4ec;padding:3px;border-radius:9px}.switch button{border:1px solid transparent;gap:7px;padding:6px 11px;color:#596678;background:transparent;white-space:nowrap}.switch button[aria-pressed=true]{background:white;border-color:#d8deea;box-shadow:0 1px 3px #14234211;color:#254fcb}.switch button span#mine-count,.count{font:500 .78rem var(--mono);border-radius:5px;background:#e5eaf2;padding:1px 6px;color:#526078}
+.workgrid{display:grid;grid-template-columns:minmax(255px, .85fr) minmax(0,1.9fr);gap:18px;align-items:start}.panel{background:white;border:1px solid #d8dfe9;border-radius:13px;box-shadow:0 2px 5px #22375805;min-width:0}.panel-head{justify-content:space-between;padding:18px 20px 13px}.panel-head h3{font-size:1.04rem;letter-spacing:-.025em;margin:0;gap:8px}.panel-head h3 svg{color:#627187}.count{background:#f1f3f7}.search{margin:0 16px 13px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;gap:7px;padding:7px 10px;color:#78869b}.search:focus-within{outline:2px solid #7796ef}.search input{border:0;outline:none;width:100%;min-width:0;font-size:.87rem;background:transparent;color:var(--ink)}.search input:focus-visible{outline:none}.device{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:calc(100% - 16px);margin:2px 8px;border:1px solid transparent;border-radius:8px;padding:14px 10px;text-align:left;background:transparent}.device:hover{background:#f5f7fa}.device[aria-pressed=true]{border-color:#cddaff;background:#eff3ff}.device strong,.device small{display:block;overflow-wrap:anywhere}.device strong{font-size:.96rem;letter-spacing:-.015em}.device small{color:var(--quiet);font-size:.8rem;margin-top:1px}.device .arrow{color:#8d99ab}.device[aria-pressed=true] .arrow{color:var(--blue)}.tile{width:40px;height:40px;border:1px solid #d8e1f5;color:#335bbd;background:#e9effd;border-radius:10px;display:grid;place-items:center;flex:none}.tile svg{width:22px;height:22px}.tile.heart{color:#ad4567;background:#fff0f4;border-color:#f5d8e1}.tile.sensor{color:#147965;background:#e8f7f1;border-color:#cfebe3}.tile.radio{background:#f0edf7;color:#6a5695;border-color:#e3dcf0}.list-note{gap:7px;font-size:.78rem;margin:13px 0 0;padding:14px 17px;border-top:1px solid var(--line);align-items:flex-start}.list-note svg{margin-top:2px}.empty{padding:23px 20px;color:var(--quiet);font-size:.9rem}.empty h3{color:var(--ink);margin:0 0 4px}.empty p{margin:4px 0 15px}.details{overflow:hidden}.inspect-top{display:flex;align-items:center;gap:14px;padding:22px 22px 18px}.inspect-top .tile{width:55px;height:55px;border-radius:13px}.inspect-top .tile svg{width:31px;height:31px}.identity{min-width:0;flex:1}.identity h3{font-size:1.65rem;letter-spacing:-.06em;line-height:1.15;margin:0;overflow-wrap:anywhere}.identity p{font-size:.89rem;color:var(--quiet);margin:3px 0 0}.status{font:500 .75rem var(--mono);gap:6px;white-space:nowrap;background:#f4f6f8;border:1px solid #dde2e9;padding:4px 8px;border-radius:6px;color:#536173}.status.online{color:#16634a;background:#edf8f3}.tabs{padding:0 20px;border-bottom:1px solid var(--line);gap:18px;overflow-x:auto}.tabs button{font-size:.87rem;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:10px 1px;border:0;border-bottom:2px solid transparent;background:none;font-weight:580;color:#5b687d}.tabs button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}.pane{padding:21px 22px}.pane h4,.report-head h4{font-size:1rem;letter-spacing:-.025em;margin:0}.report-head{justify-content:space-between;gap:10px;margin-bottom:12px}.kicker{color:#526587;font-size:.73rem;letter-spacing:.1em}.hint{padding:14px 16px;background:#f0f5ff;border:1px solid #d5e2fc;border-radius:8px;margin-bottom:20px}.hint-title{gap:8px;color:#2d51ac;font-size:.9rem;font-weight:650}.hint p{margin:5px 0 0;color:#445476;font-size:.87rem}.hint button{font:inherit;background:none;border:0;padding:0;color:#2751c2;text-decoration:underline;text-underline-offset:2px}.facts{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:0}.fact{padding:8px 0 9px;border-bottom:1px solid #edf0f5;min-width:0}.fact dt{font-size:.79rem;color:var(--quiet)}.fact dd{margin:2px 0 0;font:.88rem/1.45 var(--mono);overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}.subbtn{border:1px solid #d5ddea;background:white;gap:6px;padding:7px 10px}.subbtn svg{width:15px}.note,.small{font-size:.86rem;line-height:1.48}.note{color:#596983;margin:.4em 0 1em}.notice{border:1px solid #c8d8f0;background:#edf4ff;color:#223e68;border-radius:8px;padding:10px 14px;margin:13px 0 0;font-size:.9rem;overflow-wrap:anywhere}.notice[hidden]{display:none}.service{border:1px solid var(--line);border-radius:8px;margin:9px 0}.service summary{padding:10px 13px;cursor:pointer;font-size:.92rem}.service summary code{font-size:.8rem;margin-left:6px;color:#586b89}.service-body{border-top:1px solid var(--line);padding:7px 13px;overflow-wrap:anywhere}.character{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:5px 0;font-size:.86rem}.character small{color:var(--quiet);text-align:right}.mono,code{font-family:var(--mono);overflow-wrap:anywhere}.source{color:#526587;font-size:.8rem;margin:12px 0 0}.evidence{margin:8px 0 13px;padding-left:20px;font-size:.91rem}.evidence li{padding:3px 0}.registry-result{font-size:.87rem;overflow-wrap:anywhere}.registry-result ul{padding-left:20px}.registry-result li{margin:3px 0}
+footer{margin-top:24px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:16px 0 25px;color:#607086;font-size:.79rem}footer>span,footer a{gap:6px}footer a{color:#50617a;text-decoration:none}.foot-dot{color:#a1adbf}dialog{padding:0;border:1px solid #cbd4e5;border-radius:16px;max-width:min(520px,calc(100vw - 28px));width:100%;max-height:86vh;color:var(--ink);box-shadow:0 18px 90px #09152b36}dialog::backdrop{background:#0e193d65}.dialog-head{justify-content:space-between;padding:19px 22px;border-bottom:1px solid var(--line)}.iconbtn{display:grid;place-items:center;width:32px;height:32px;background:#f1f4f9}.dialog-head h2{font-size:1.25rem}#dialog-body{padding:3px 22px 23px;font-size:.95rem}#dialog-body h3{font-size:1rem;margin:17px 0 3px}#dialog-body p{margin:5px 0 13px;color:#4d5d73}.field{display:block;margin:12px 0 5px;font-weight:600}.textinput{width:100%;border:1px solid #c5cfdf;border-radius:6px;padding:9px;font: .85rem var(--mono)}.error{color:#963c38;font-size:.86rem}.issue{border-left:2px solid #d0a04c;padding-left:9px;color:#765723;font-size:.85rem}
+@media(min-width:1450px){main{padding-top:32px}.hero{min-height:286px}.hero-content{padding:38px 0 36px 45px}}
+@media(max-width:850px){.wrap{width:calc(100% - 36px)}.hero-content{width:60%;padding-left:25px}.workgrid{grid-template-columns:minmax(220px,.76fr) minmax(0,1.5fr);gap:12px}.inspect-top{gap:9px;padding:17px 14px}.pane{padding:16px 14px}.tabs{padding:0 13px;gap:13px}.tabs button{gap:4px}.tabs svg{display:none}.device{gap:8px}.workspace-head h2{font-size:1.4rem}}
+@media(max-width:660px){.wrap{width:calc(100% - 28px)}.bar{height:58px}.header-right{gap:10px}.header-right .local,.divider{display:none}main{padding-top:14px}.hero{min-height:244px;border-radius:12px}.hero-content{width:100%;padding:22px 18px;position:relative}.hero h1{font-size:2.54rem}.hero p{max-width:min(78%,315px);font-size:.92rem}.hero-actions{gap:11px;margin-top:20px}.hero .eyebrow{font-size:.69rem}.workspace-head{align-items:flex-start;flex-direction:column;margin:21px 0 12px;gap:10px}.workgrid{grid-template-columns:minmax(0,1fr)}.devices{padding-bottom:2px}.device{padding:9px 11px}.panel-head{padding:12px 16px 8px}.list-note{margin-top:8px;padding:10px 15px}.search{margin-bottom:7px}.facts{gap:0 13px}.status{font-size:.69rem}.identity h3{font-size:1.5rem}footer{gap:12px;flex-wrap:wrap}.actions{gap:6px}.inspect-top .tile{width:47px;height:47px}.tabs button{min-height:42px}.hero canvas{opacity:.8}}
+@media(prefers-reduced-motion:no-preference){button,a{transition:background-color .14s,color .14s,border-color .14s}}
+</style>
+</head>
+<body>
+<header><div class="bar wrap">
+  <a class="brand" href="#top" aria-label="Fieldbook home"><span class="logomark" data-icon="radio"></span>Fieldbook</a>
+  <div class="header-right"><span class="local" title="Device records are stored in this browser"><i></i> Local workspace</span><span class="divider"></span><button class="guidebtn" id="guide"><span data-icon="book"></span>Field guide</button></div>
+</div></header>
+<main class="wrap" id="top">
+  <section class="hero" aria-labelledby="page-title">
+    <canvas id="drawing" aria-hidden="true"></canvas>
+    <div class="hero-content"><div class="eyebrow light"><span data-icon="bt"></span> Bluetooth Low Energy</div>
+    <h1 id="page-title">Device explorer</h1>
+    <p>Pair a device to inspect its hardware, explore its services, and uncover its identity.</p>
+    <div class="hero-actions"><button class="primary" id="pair"><span data-icon="plus"></span><span id="pair-label">Pair device</span></button><button class="options" id="options"><span data-icon="sliders"></span>Pairing options</button></div></div>
+  </section>
+  <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+  <div class="workspace-head"><div><h2>Device workspace</h2><p class="muted" id="workspace-caption"></p></div>
+  <div class="switch" aria-label="Device collection"><button id="mine" aria-pressed="false">My devices <span id="mine-count">0</span></button><button id="examples" aria-pressed="true"><span data-icon="flask"></span>Examples</button></div></div>
+  <div class="workgrid">
+    <section class="panel devices" aria-label="Device list"><div class="panel-head"><h3><span data-icon="layers"></span>Device list</h3><span class="count" id="list-count">0</span></div>
+    <div class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Filter devices…" aria-label="Filter devices by name or type"></div>
+    <div id="device-list"></div><p class="list-note"><span data-icon="lock"></span><span id="list-note"></span></p></section>
+    <section class="panel details" aria-label="Selected device"><div id="inspector"></div></section>
+  </div>
+  <footer><span><span data-icon="bt"></span>Fieldbook <span class="foot-dot">/</span> BLE device explorer</span><a id="download" href="./index.html" download="fieldbook.html"><span data-icon="download"></span>Download offline page</a></footer>
+</main>
+<dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="iconbtn" id="close" aria-label="Close dialog"><span data-icon="x"></span></button></div><div id="dialog-body"></div></dialog>
+<script>"use strict";
+const REF = {
+  printer: "https://raidenmaister.github.io/purrint/hardware/",
+  zebra: "https://cpws.zebra.com/cpws/docs/bluetooth/AppNote-BlueToothLE-v4.pdf#page=5",
+  sig: "https://www.bluetooth.com/specifications/assigned-numbers/",
+  nordic: "https://github.com/nordicsemi/bluetooth-numbers-database",
+  chrome: "https://developer.chrome.com/docs/capabilities/bluetooth"
+};
+const zebraService="38eb4a80-c570-11e3-9507-0002a5d5c51b";
+const zebraFrom="38eb4a81-c570-11e3-9507-0002a5d5c51b";
+const zebraTo="38eb4a82-c570-11e3-9507-0002a5d5c51b";
+const serviceNames = {
+  [zebraService]:"Zebra Link-OS parser",
+  "1802":"Immediate Alert", "1803":"Link Loss", "1804":"Tx Power", "1805":"Current Time",
+  "1808":"Glucose", "1809":"Health Thermometer", "180a":"Device Information", "180d":"Heart Rate",
+  "180e":"Phone Alert Status", "180f":"Battery", "1810":"Blood Pressure",
+  "1811":"Alert Notification", "1813":"Scan Parameters", "1814":"Running Speed and Cadence",
+  "1815":"Automation IO", "1816":"Cycling Speed and Cadence", "1818":"Cycling Power",
+  "1819":"Location and Navigation", "181a":"Environmental Sensing", "181b":"Body Composition",
+  "181c":"User Data", "181d":"Weight Scale", "181e":"Bond Management", "181f":"Continuous Glucose Monitoring",
+  "1820":"Internet Protocol Support", "1821":"Indoor Positioning", "1822":"Pulse Oximeter",
+  "1823":"HTTP Proxy", "1824":"Transport Discovery", "1826":"Fitness Machine",
+  "ae30":"Cat-printer interface", "0001":"Vendor interface 0001",
+  "6e400001-b5a3-f393-e0a9-e50e24dcca9e":"Nordic UART", "ff00":"Vendor interface FF00",
+  "ffe0":"Vendor interface FFE0", "fff0":"Vendor interface FFF0"
+};
+const charNames = {
+  [zebraFrom]:"From printer",[zebraTo]:"To printer",
+  "2a19":"Battery level","2a24":"Model number","2a26":"Firmware revision","2a27":"Hardware revision",
+  "2a28":"Software revision","2a29":"Manufacturer","2a50":"Plug and Play ID","2a6e":"Temperature",
+  "2a6f":"Humidity","2a37":"Heart rate measurement","2a38":"Body sensor location",
+  "ae01":"Printer command channel","ae02":"Printer notification channel","ae03":"Printer data channel"
+};
+const models = {
+  V5G:"MX01|MX02|MX03|MX05|MX06|MINI PRINTER|JL-BR22|MX07|MX08|MX09|URBANWORX KIDS CAMERA|CYLO BT PRINTER|MXTP-100|AZ-P2108X|MX10|MX11|MX12|PD01|MINISO-M1|LP212|XO POPPY|MX13|BQ01|BQ02|EWTTO ET-Z0499|BQ05|BQ06|BQ07|BQ7A|BQ7B|BQ08|BQ95|BQ96|MXW009|MXW010|EWTTO ET-N3689|EWTTO ET-N3687|MXPC-100|GV-MA211|KP-IM606|BQ95B|BQ03|BQ95C|BQ06B|X6|K06|BQ17|IM.17|C18|MINISO-M12".split("|"),
+  V5X:"MXW01|X1|X2|C17|MXW-W5|MXW01-1|PORTABLE PRINTER|INSTANT PRINT PLUS|REKA|HDMDT-00|JK01|BH03|BHSZY|PD03|FLYINGTIGER097|LP215|KERUI|AI01|M8HZ|HZ-M8|Q15|M13|Q15A|Q15B|Q15C|Q15D|Q15E|Q15Z|STICKERMATE|Q17|MXW13|MXW18|ADQ19|QD01|JME13|JME15|LP28AI|BQTLY|STERENIA-PRINT|LEAPOM|IHEARTYARD|ELECOUTEK|Q25SZY|TCM747736|P4|RS6301985|M13SZY|TK914|TK894|D20|Q20|Q16SZY|OHELLAATP01|Q5|Q6|JME05|Q10".split("|")
+};
+const generalProfiles = {
+  "180d":["Heart rate monitor","heart"],"181a":["Environmental sensor","sensor"],
+  "181d":["Weight scale","radio"],"1818":["Cycling power sensor","sensor"],"1816":["Cycling sensor","sensor"],
+  "1814":["Running sensor","sensor"],"1809":["Thermometer","sensor"],"1826":["Fitness machine","heart"],
+  "1810":["Blood pressure monitor","heart"],"1822":["Pulse oximeter","heart"],"1808":["Glucose monitor","sensor"]
+};
+function normalizeUUID(value) {
+  const id = String(value).trim().toLowerCase().replace(/^0x/, "");
+  if (/^[a-f0-9]{4}$/.test(id)) return "0000" + id + "-0000-1000-8000-00805f9b34fb";
+  if (/^[a-f0-9]{8}$/.test(id)) return id + "-0000-1000-8000-00805f9b34fb";
+  if (/^[a-f0-9]{32}$/.test(id)) return id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+  if (/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)) return id;
+  throw new Error("Enter a 4-digit, 8-digit, or full 128-bit service UUID.");
+}
+function shortUUID(value) {
+  return value.toLowerCase().replace(/^0000([a-f0-9]{4})-0000-1000-8000-00805f9b34fb$/, "$1");
+}
+function prettyUUID(value) {const short=shortUUID(value);return short.length===4 ? "0x"+short.toUpperCase() : short;}
+function infer(record) {
+  const names = [record.fields.Model, record.name].filter(Boolean).map(k=>k.trim().toUpperCase());
+  const family = Object.keys(models).find(f=>names.some(n=>models[f].includes(n)));
+  const port = record.services.find(s=>{
+    if (!["ae30","0001"].includes(shortUUID(s.uuid))) return false;
+    return s.chars.some(c=>shortUUID(c.uuid)==="ae01" && c.props.some(p=>p==="write" || p==="writeWithoutResponse")) &&
+      s.chars.some(c=>shortUUID(c.uuid)==="ae02" && c.props.some(p=>p==="notify" || p==="indicate"));
+  });
+  const general = record.services.filter(s=>generalProfiles[shortUUID(s.uuid)]);
+  const ids=record.services.map(s=>shortUUID(s.uuid));
+  const proof = [];
+  const result=(type,icon,level,summary,source)=>({type,icon,level,summary,proof,source});
+  const zebra=record.services.find(s=>s.uuid===zebraService);
+  if(zebra && !port){
+    proof.push("The device exposes the 128-bit service identifier published for the Zebra Link-OS parser.");
+    const pair=zebra.chars.some(c=>c.uuid===zebraFrom) && zebra.chars.some(c=>c.uuid===zebraTo);
+    if(pair) proof.push("Both the documented inbound and outbound printer characteristics are present.");
+    return result("Zebra-compatible printer","printer",pair?"Corroborated match":"Interface match",
+      "The service matches Zebra’s Link-OS printer interface. Read the device-reported model to identify the hardware.",REF.zebra);
+  }
+  if (port || (family && !general.length)) {
+    if(family) proof.push("The model or Bluetooth name matches “"+names.find(n=>models[family].includes(n))+"” in purrint’s "+family+" catalog.");
+    if(port) proof.push(prettyUUID(port.uuid)+" includes AE01 with write access and AE02 with a notification or indication property.");
+    const summary=port && family ? "The model name and channel layout both match a purrint thermal printer. The catalog suggests "+family+"." :
+      port ? "The service and channel layout match the cat-printer interface. The exact model and protocol family are unresolved." :
+      "The name matches purrint’s "+family+" printer catalog. A matching channel layout would strengthen this identification.";
+    return result(port ? "Thermal printer" : "Possible thermal printer","printer",port && family?"Corroborated match":port?"Interface match":"Name match",summary,REF.printer);
+  }
+  if(general.length) {
+    const [type,icon]=generalProfiles[shortUUID(general[0].uuid)];
+    for(const s of general) proof.push(serviceNames[shortUUID(s.uuid)]+" ("+prettyUUID(s.uuid)+") is a standardized Bluetooth service.");
+    if(family) proof.push("The name also appears in a printer catalog. No matching printer channel layout was observed.");
+    return result(type,icon,"Service match","The device exposes the "+serviceNames[shortUUID(general[0].uuid)]+" service. That identifies a function, even when the product model is unknown.",REF.sig);
+  }
+  if(ids.includes("ae30") || names.some(n=>/\b(printer|print|thermal)\b/i.test(n))) {
+    proof.push(ids.includes("ae30")?"The device exposes AE30. Its printer channel layout has not been corroborated.":"The device name contains a printer-related word.");
+    return result("Possible printer","printer","Weak match",proof[0],REF.printer);
+  }
+  proof.push("The available name and services do not match a bundled device profile.");
+  return result("Bluetooth device","radio","Unclassified","Inspect the service IDs or load the online registry to find additional clues.",REF.sig);
+}
+function exampleService(id, specs) {
+  return {uuid:normalizeUUID(id),chars:specs.map(([c,...props])=>({uuid:normalizeUUID(c),props})),issue:""};
+}
+const examples = [
+  {id:"example-mx06",name:"MX06",fields:{Model:"MX06",Firmware:"1.0.11"},services:[
+    exampleService("ae30",[["ae01","writeWithoutResponse"],["ae02","notify"]]),
+    exampleService("180a",[["2a24","read"],["2a26","read"]])]},
+  {id:"example-climate",name:"Climate tag",fields:{Model:"EnvTag",Battery:"87%",Temperature:"21.4 °C",Humidity:"46%"},services:[
+    exampleService("181a",[["2a6e","read"],["2a6f","read"]]),exampleService("180f",[["2a19","read"]]),exampleService("180a",[["2a24","read"]])]},
+  {id:"example-pulse",name:"Pulse strap",fields:{Battery:"72%",Model:"HR Strap"},services:[
+    exampleService("180d",[["2a37","notify"]]),exampleService("180f",[["2a19","read"]]),exampleService("180a",[["2a24","read"]])]}
+].map(d=>({...d,example:true,issues:[],seen:null}));
+
+const properties = ["read","write","writeWithoutResponse","notify","indicate","broadcast","authenticatedSignedWrites","reliableWrite","writableAuxiliaries"];
+const readable = {
+  "180a":{"2a29":"Manufacturer","2a24":"Model","2a26":"Firmware","2a27":"Hardware","2a28":"Software","2a50":"Plug and Play ID"},
+  "180f":{"2a19":"Battery"},"181a":{"2a6e":"Temperature","2a6f":"Humidity"}
+};
+function unpack(key, view) {
+  if (key==="Battery") return view.byteLength>=1 && view.getUint8(0)<=100 ? view.getUint8(0)+"%" : null;
+  if (key==="Temperature") {
+    if(view.byteLength<2) return null;
+    const raw=view.getInt16(0,true);
+    return raw>=-27315 ? raw/100+" °C" : null;
+  }
+  if (key==="Humidity") {
+    if(view.byteLength<2) return null;
+    const raw=view.getUint16(0,true);
+    return raw<=10000 ? raw/100+"%" : null;
+  }
+  if (key==="Plug and Play ID") {
+    if(view.byteLength<7) return null;
+    return {source:view.getUint8(0),vendor:view.getUint16(1,true),product:view.getUint16(3,true),version:view.getUint16(5,true)};
+  }
+  return new TextDecoder().decode(view).replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,160) || null;
+}
+function chooserOptions(extra) {
+  return {acceptAllDevices:true,optionalServices:[...new Set([...Object.keys(serviceNames).map(normalizeUUID),...extra])]};
+}
+async function readProfile(device, progress) {
+  const server=await device.gatt.connect();
+  let services;
+  try {
+    services=await server.getPrimaryServices();
+  } catch(error) {
+    if(error.name!=="NotFoundError" || !server.connected) throw error;
+    services=[];
+  }
+  const record={id:device.id,name:device.name || "Unnamed device",fields:{},services:[],issues:[],seen:null};
+  for (const service of services) {
+    if (!server.connected) throw new Error("The device disconnected during inspection.");
+    const sid=shortUUID(service.uuid);
+    const info={uuid:service.uuid,chars:[],issue:""};
+    record.services.push(info);
+    progress(serviceNames[sid]||prettyUUID(sid));
+    try {
+      const chars=await service.getCharacteristics();
+      for (const char of chars) {
+        const cid=shortUUID(char.uuid);
+        info.chars.push({uuid:char.uuid,props:properties.filter(k=>char.properties[k])});
+        const key=readable[sid]?.[cid];
+        if(!key || !char.properties.read) continue;
+        try {
+          const value=unpack(key,await char.readValue());
+          if(value!==null) record.fields[key]=value;
+          else record.issues.push(key+" returned an empty or invalid value.");
+        } catch(e) {record.issues.push(key+" could not be read ("+e.name+").");}
+      }
+    } catch(e){info.issue="Characteristic discovery failed ("+e.name+").";}
+  }
+  if(!server.connected) throw new Error("The device disconnected during inspection.");
+  record.seen=new Date().toISOString();
+  return record;
+}
+const registryRoot="https://raw.githubusercontent.com/nordicsemi/bluetooth-numbers-database/master/v1/";
+let registry = null;
+async function loadRegistry() {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  async function fetchTable(filename,field) {
+    const response=await fetch(registryRoot+filename+".json",{credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal});
+    if(!response.ok) throw new Error("Registry returned HTTP "+response.status);
+    const rows=await response.json();
+    if(!Array.isArray(rows)) throw new Error("Unexpected registry format.");
+    const table=new Map();
+    for(const row of rows) {
+      if(typeof row.name!=="string") continue;
+      if(field==="code" && Number.isInteger(row.code)) table.set(row.code,row.name);
+      if(field==="uuid" && typeof row.uuid==="string") {
+        try {table.set(normalizeUUID(row.uuid),row.name);} catch { /* Skip non-GATT identifiers. */ }
+      }
+    }
+    if(!table.size) throw new Error("The registry has no usable entries.");
+    return table;
+  }
+  try {
+    const [services,chars,companies]=await Promise.all([fetchTable("service_uuids","uuid"),fetchTable("characteristic_uuids","uuid"),fetchTable("company_ids","code")]);
+    registry={services,chars,companies};
+  } finally {controller.abort();clearTimeout(timer);}
+}
+
+// An original schematic. The grid and radio waves are artwork, independent of device readings.
+function drawPrinterDiagram(canvas) {
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2);
+  if(!w || !h) return;
+  canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+  const ctx=canvas.getContext("2d");
+  if(!ctx) return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const small=w<640;
+  const bg=ctx.createLinearGradient(0,0,w,h*.75);
+  bg.addColorStop(0,"#101d33"); bg.addColorStop(.48,"#152c51"); bg.addColorStop(1,"#143765");
+  ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+  const cx=small ? w*.91 : w*.76, cy=small ? h*.62 : h*.74;
+  const scale=small ? .68 : Math.min(w/920,h/248)*.98;
+  function line(points,color,width=1,dash=[]) {
+    ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+  }
+  function polygon(points,fill,stroke,width=1) {
+    ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+  }
+  function iso(x,y,z){return [(x-y)*.91,(x+y)*.35-z];}
+  function surface(points,fill,stroke,width){polygon(points.map(p=>iso(...p)),fill,stroke,width);}
+  ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);
+  // Isometric construction plane.
+  for(let t=-560;t<=560;t+=22) {
+    line([iso(t,-610,-6),iso(t,610,-6)],"rgba(131,178,245,.11)",.7);
+    line([iso(-610,t,-6),iso(610,t,-6)],"rgba(131,178,245,.11)",.7);
+  }
+  for(let x=-300;x<=300;x+=100)for(let y=-160;y<=160;y+=80){
+    const [xx,yy]=iso(x,y,-6);line([[xx-2.4,yy],[xx+2.4,yy]],"#5073a1",.7);line([[xx,yy-2.4],[xx,yy+2.4]],"#5073a1",.7);
+  }
+  ctx.save();ctx.scale(1,.36);ctx.beginPath();ctx.ellipse(0,54,113,87,0,0,2*Math.PI);
+  ctx.strokeStyle="#5276ad";ctx.setLineDash([4,6]);ctx.stroke();ctx.restore();
+  const rim=[[-74,-35],[-65,-44],[60,-44],[73,-33],[73,31],[60,44],[-62,44],[-74,32]];
+  const top=rim.map(([x,y])=>iso(x,y,56));
+  polygon(rim.map(([x,y])=>iso(x*.94,y*.94,0)),"#102448",null);
+  for(const i of [0,1,2,7,6,3,5,4]){
+    const a=rim[i],b=rim[(i+1)%rim.length];
+    surface([[...a,56],[...b,56],[b[0]*.94,b[1]*.94,0],[a[0]*.94,a[1]*.94,0]],
+      i===5?"#325da4":i===3?"#193f7c":"#264e8d","#86a9e0",1.15);
+    line([iso(a[0]*.96,a[1]*.96,11),iso(b[0]*.96,b[1]*.96,11)],"#7296cb",.75);
+  }
+  polygon(top,"#396cb7","#aecbf1",1.45);
+  polygon(rim.map(([x,y])=>iso(x*.94,y*.9,57)),null,"#8cafdd",.65);
+  // Paper exit, raised receipt, and a perforated edge.
+  surface([[-62,-12,57],[57,-12,57],[57,0,57],[-62,0,57]],"#102849","#a8c9ea",1);
+  function sheet(u,t) {
+    const bend=20*Math.sin(t*Math.PI*.97)-28*t*t;
+    const edge=t>.998 ? ((Math.round((u+56)/4)%2)*2) : 0;
+    return iso(u,-6-bend,57+98*t+edge);
+  }
+  const paper=[];
+  for(let t=0;t<=20;t++) paper.push(sheet(-55,t/20));
+  for(let u=-52;u<=52;u+=4) paper.push(sheet(u,1));
+  for(let t=20;t>=0;t--) paper.push(sheet(53,t/20));
+  polygon(paper,"#bdd7f3","#e2eeff",1.15);
+  for(const [t,start,end] of [[.84,-43,28],[.79,-43,8],[.66,-43,39],[.61,-43,30],[.55,-43,38],[.49,-43,1],[.24,-43,34],[.19,-43,17]]){
+    line([sheet(start,t),sheet(end,t)],"#5f83ad",t>.75?2:1.05);
+  }
+  for(let u=-43,i=0;u<26;u+=3,i++)line([sheet(u,.3),sheet(u,.405)],"#486e9a",i%4===0?2.3:1);
+  // Indicator and feed button on the lid.
+  surface([[43,19,57],[55,19,57],[55,27,57],[43,27,57]],"#1a417b","#99b8e6",1);
+  line([iso(29,23,57),iso(35,23,57)],"#b2e8ff",2.4);
+  for(let x=-54;x<-26;x+=4)line([iso(x,43,18),iso(x,43,29)],"#a0bce3",.85);
+  // Radio symbol and callouts.
+  const bx=126,by=-89;
+  ctx.beginPath();ctx.arc(bx,by,19,0,Math.PI*2);ctx.fillStyle="#255194";ctx.fill();ctx.strokeStyle="#8eb8fe";ctx.stroke();
+  line([[bx-5,by-6],[bx+6,by+5],[bx,by+11],[bx,by-11],[bx+6,by-5],[bx-5,by+6]],"#d6e7ff",1.7);
+  for(const rad of [26,32]){ctx.beginPath();ctx.arc(bx,by,rad,-.72,.72);ctx.strokeStyle="#85b2fa";ctx.lineWidth=1.1;ctx.stroke();}
+  line([[100,-78],[83,-61],[59,-57]],"#94b8ef",.95,[3,3]);
+  if(w>850){
+    ctx.font='10px ui-monospace, monospace';ctx.fillStyle="#a9c6ed";
+    line([[-44,-115],[-99,-135],[-144,-135]],"#86a4d0",.85);ctx.fillText("PAPER FEED",-151,-142);
+    line([[43,24],[69,46],[132,46]],"#86a4d0",.85);ctx.fillText("ENCLOSURE",76,40);
+  }
+  ctx.restore();
+  const veil=ctx.createLinearGradient(0,0,w,0);
+  veil.addColorStop(0,"#101d33");veil.addColorStop(small?.51:.31,"#101d32f3");veil.addColorStop(small?.77:.57,small?"#101d3299":"#101d3200");veil.addColorStop(1,small?"#101d3255":"#101d3200");
+  ctx.fillStyle=veil;ctx.fillRect(0,0,w,h);
+}
+
+const icons = {
+  radio:'<circle cx="12" cy="12" r="1.5"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2m7.2-7.2a5.1 5.1 0 0 1 0 7.2M5.2 5.2a9.6 9.6 0 0 0 0 13.6m13.6-13.6a9.6 9.6 0 0 1 0 13.6"/>',
+  bt:'<path d="m6 6 13 12-7 5V1l7 5L6 18"/>',
+  printer:'<path d="M6 9V3h12v6M6 17H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6zM17 12h1"/>',
+  heart:'<path d="M20.7 4.7a5.3 5.3 0 0 0-7.5 0L12 6l-1.2-1.3a5.3 5.3 0 1 0-7.5 7.5l8.7 8.4 8.7-8.4a5.3 5.3 0 0 0 0-7.5Z"/><path d="M3 12h5l2-4 3 8 2-4h6"/>',
+  sensor:'<path d="M9 13.5V5a3 3 0 1 1 6 0v8.5a5 5 0 1 1-6 0Z"/><path d="M12 8v9"/><circle cx="12" cy="18" r="1"/>',
+  book:'<path d="M3 4h6a4 4 0 0 1 3 2 4 4 0 0 1 3-2h6v15h-6a4 4 0 0 0-3 1.5A4 4 0 0 0 9 19H3zM12 6v14"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',sliders:'<path d="M3 6h6m4 0h8M3 17h11m4 0h3"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="17" r="2"/>',
+  flask:'<path d="M9 3h6m-5 0v7L4 19q-.5 2 2 2h12q2.5 0 2-2l-6-9V3M7.5 15h9"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
+  search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>', arrow:'<path d="m9 6 6 6-6 6"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',
+  overview:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
+  network:'<rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v4m-7 4v-4h14v4"/><rect x="2" y="15" width="6" height="5" rx="1"/><rect x="16" y="15" width="6" height="5" rx="1"/>',
+  fingerprint:'<path d="M3.5 10a8.7 8.7 0 0 1 17 .4M5 17c1.8-1.5 1.8-3.5 1.8-5.6a5.3 5.3 0 0 1 10.5.1c0 3.2.3 5.8 1.7 7.2M8 20c2-2.6 2.2-5.5 2.2-8.2a1.9 1.9 0 1 1 3.8 0c0 4.3.3 7 2.4 10M11.6 21l.5-1.5"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+  link:'<path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/>'
+};
+const $=id=>document.getElementById(id);
+function icon(name){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(icons[name]||icons.radio)+'</svg>';}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function external(url,label){return '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>';}
+function sub(action,label,symbol){return '<button class="subbtn" data-action="'+action+'">'+(symbol?icon(symbol):"")+esc(label)+'</button>';}
+function tag(type,body){return "<"+type+">"+body+"</"+type+">";}
+function notice(message){$("notice").textContent=message;$("notice").hidden=!message;}
+const memoryKey="fieldbook.inventory.v1", optionKey="fieldbook.services.v1";
+let storageOK=true;
+function readLocal(key,fallback) {
+  try {const value=JSON.parse(localStorage.getItem(key));return Array.isArray(value)?value:fallback;}
+  catch {storageOK=false;return fallback;}
+}
+function saveLocal(key,value) {
+  try {localStorage.setItem(key,JSON.stringify(value));}
+  catch {storageOK=false;notice("Browser storage is unavailable or full. Export JSON to keep this session’s readings.");}
+}
+const records=readLocal(memoryKey,[]).filter(d=>d && typeof d.id==="string" && typeof d.name==="string" && d.fields && Array.isArray(d.services) && Array.isArray(d.issues));
+let extraServices=readLocal(optionKey,[]).filter(id=>{try{return normalizeUUID(id)===id;}catch{return false;}});
+const handles=new Map();
+let group=records.length?"mine":"examples",selected=null,tab="overview",busy=false,registryLoading=false,registryError="";
+function getList(){return group==="examples"?examples:records;}
+function current(){return getList().find(d=>d.id===selected);}
+function connected(d){return !d.example && !!handles.get(d.id)?.gatt?.connected;}
+function tile(type){return '<span class="tile '+type+'">'+icon(type)+'</span>';}
+function setBusy(value){busy=value;$("pair").disabled=value;$("pair-label").textContent=value?"Inspecting…":"Pair device";$("options").disabled=value;}
+function render() {
+  const items=getList(),query=$("search").value.trim().toLowerCase();
+  const visible=items.filter(d=>(d.name+" "+infer(d).type+" "+(d.fields.Manufacturer||"")).toLowerCase().includes(query));
+  if(!visible.some(d=>d.id===selected)) selected=visible[0]?.id??null;
+  $("examples").setAttribute("aria-pressed",String(group==="examples"));$("mine").setAttribute("aria-pressed",String(group==="mine"));
+  $("mine-count").textContent=records.length;$("list-count").textContent=visible.length;
+  $("workspace-caption").textContent=group==="examples"?"Explore sample profiles, or pair your own device.":"Select a saved device to inspect its latest readings.";
+  $("list-note").textContent=group==="examples"?"Illustrative examples · no hardware connected":storageOK?"Device records stay in this browser.":"Storage unavailable · session only";
+  $("device-list").innerHTML=visible.map(d=>{const guess=infer(d);return '<button class="device" data-device="'+esc(d.id)+'" aria-pressed="'+String(selected===d.id)+'">'+tile(guess.icon)+'<span><strong>'+esc(d.name)+'</strong><small>'+esc(guess.type)+'</small></span><span class="arrow">'+icon("arrow")+'</span></button>';}).join("")||
+    '<div class="empty">'+(query?"No matching devices.":"Pair your first device to start your inventory.")+'</div>';
+  renderInspector();
+}
+function valueText(key,v) {
+  if(key!=="Plug and Play ID" || !v || typeof v!=="object") return String(v);
+  const hex=n=>"0x"+n.toString(16).toUpperCase().padStart(4,"0");
+  const vendor=v.source===1?registry?.companies.get(v.vendor):null;
+  return (v.source===1?"Bluetooth SIG":v.source===2?"USB-IF":"Unknown vendor source")+" · "+(vendor?vendor+" ":"")+hex(v.vendor)+" / "+hex(v.product)+" / "+hex(v.version);
+}
+function serviceLabel(s){return registry?.services.get(s.uuid)||serviceNames[shortUUID(s.uuid)]||"Unlisted service";}
+function charLabel(c,s){const id=shortUUID(c.uuid);const isPrinter=["ae30","0001"].includes(shortUUID(s.uuid));return registry?.chars.get(c.uuid)||((!id.startsWith("ae")||isPrinter)&&charNames[id])||"Unlisted characteristic";}
+function fact(key,val){return '<div class="fact"><dt>'+esc(key)+'</dt><dd>'+esc(val)+'</dd></div>';}
+function overview(d,g){
+  const fields=d.fields;
+  const facts=[["Bluetooth name",d.name],["Model",fields.Model||"Unreported"],["Manufacturer",fields.Manufacturer||"Unreported"],["Firmware",fields.Firmware||"Unreported"]];
+  for(const key of Object.keys(fields))if(!["Model","Manufacturer","Firmware"].includes(key))facts.push([key,valueText(key,fields[key])]);
+  facts.push(["Visible services",String(d.services.length)],["Last inspected",d.example?"Example fixture":d.seen?new Date(d.seen).toLocaleString():"Awaiting inspection"]);
+  return '<div class="hint"><div class="hint-title">'+icon("fingerprint")+esc(g.level)+'</div><p>'+esc(g.summary)+' <button data-action="evidence">View evidence</button></p></div><div class="report-head"><h4>Hardware details</h4></div><dl class="facts">'+facts.map(([k,v])=>fact(k,v)).join("")+'</dl>';
+}
+function servicesPane(d) {
+  let html='<h4>Generic Attribute Profile (GATT)</h4><p class="note">Services visible under this site’s Bluetooth permission. Expand a service to see its characteristics.</p>';
+  for(const s of d.services) {
+    html+='<details class="service"><summary>'+esc(serviceLabel(s))+' <code>'+esc(prettyUUID(s.uuid))+'</code></summary><div class="service-body">';
+    html+=tag("p",'<code>'+esc(s.uuid)+'</code>');
+    html+=s.chars.map(c=>'<div class="character"><span>'+esc(charLabel(c,s))+' <code>'+esc(prettyUUID(c.uuid))+'</code></span><small>'+esc(c.props.join(" · ")||"No properties reported")+'</small></div>').join("")||'<p class="small">No accessible characteristics.</p>';
+    if(s.issue)html+='<p class="issue">'+esc(s.issue)+'</p>';
+    html+='</div></details>';
+  }
+  if(!d.services.length)html+='<p class="issue">No accessible services in this record. If you know a vendor service UUID, add it in Pairing options and select the device again.</p>';
+  return html;
+}
+function evidencePane(d,g){
+  let html='<div class="report-head"><h4>Identification evidence</h4><span class="kicker">'+esc(g.level)+'</span></div><p class="small">'+esc(g.summary)+'</p><ul class="evidence">'+g.proof.map(p=>tag("li",esc(p))).join("")+'</ul><p class="source">Reference · '+external(g.source,g.source===REF.printer?"purrint hardware catalog":g.source===REF.zebra?"Zebra Link-OS application note":"Bluetooth SIG assigned numbers")+'</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h4>Online registry lookup</h4><p class="note">Download Nordic’s public Bluetooth tables and match identifiers in this browser. Device names and identifiers stay local.</p>';
+  if(registry){
+    const hits=new Set();
+    for(const s of d.services){
+      if(registry.services.has(s.uuid))hits.add(prettyUUID(s.uuid)+" · "+registry.services.get(s.uuid));
+      for(const c of s.chars) if(registry.chars.has(c.uuid))hits.add(prettyUUID(c.uuid)+" · "+registry.chars.get(c.uuid));
+    }
+    const pnp=d.fields["Plug and Play ID"];
+    if(pnp?.source===1 && registry.companies.has(pnp.vendor)) hits.add("Registered vendor · "+registry.companies.get(pnp.vendor));
+    html+='<div class="registry-result">'+(hits.size?'<strong>Registry matches ('+hits.size+')</strong><ul>'+[...hits].map(k=>tag("li",esc(k))).join("")+'</ul>':"The current registry has no entry for the observed identifiers.")+'</div>';
+  }else{
+    html+='<button class="subbtn" data-action="lookup" '+(registryLoading?'disabled':'')+'>'+icon("globe")+(registryLoading?"Loading registry…":"Look up identifiers")+'</button>';
+    if(registryError)html+='<p class="issue" role="status">'+esc(registryError)+'</p>';
+  }
+  html+='<p class="source">Registry · '+external(REF.nordic,"Nordic Semiconductor")+'</p>';
+  if(d.fields.Model){
+    const terms=[d.fields.Manufacturer,d.fields.Model].filter(Boolean).join(" ");
+    const url="https://duckduckgo.com/?q="+encodeURIComponent(terms+" specifications");
+    html+='<h4 style="margin-top:18px">Model documentation</h4><p class="note">Opening this search sends “'+esc(terms)+'” to DuckDuckGo.</p>'+external(url,"Search model specifications");
+  }
+  return html;
+}
+function renderInspector(){
+  const d=current(),el=$("inspector");
+  if(!d){el.innerHTML='<div class="empty"><h3>No device selected</h3><p>'+($("search").value?"Adjust the filter to select a device.":"Pair a device or open the examples to explore a profile.")+'</p></div>';return;}
+  const g=infer(d);
+  const labels={overview:["Overview","overview"],services:["Services","network"],evidence:["Identification","fingerprint"]};
+  const status=d.example?"Example profile":connected(d)?"Connected":"Saved locally";
+  const content=tab==="overview"?overview(d,g):tab==="services"?servicesPane(d):evidencePane(d,g);
+  let actions=sub("export","Export JSON","download");
+  if(!d.example){
+    actions+=' <button class="subbtn" data-action="inspect" '+(busy?'disabled':'')+'>'+icon("link")+(connected(d)?"Refresh details":"Reconnect")+'</button>';
+    if(connected(d))actions+=' <button class="subbtn" data-action="disconnect" '+(busy?'disabled':'')+'>Disconnect</button>';
+    actions+=' <button class="subbtn" data-action="remove" '+(busy?'disabled':'')+'>Remove record</button>';
+  }
+  el.innerHTML='<div class="inspect-top">'+tile(g.icon)+'<div class="identity"><h3>'+esc(d.name)+'</h3><p>'+esc(g.type)+'</p></div><span class="status '+(connected(d)?"online":"")+'">'+icon(d.example?"flask":connected(d)?"link":"lock")+esc(status)+'</span></div><div class="tabs" aria-label="Inspector views">'+Object.entries(labels).map(([k,[label,sym]])=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+icon(sym)+label+'</button>').join("")+'</div><div class="pane">'+content+(tab==="overview"?d.issues.map(i=>'<p class="issue">'+esc(i)+'</p>').join(""):"")+'<div class="actions">'+actions+'</div></div>';
+}
+function switchGroup(to){group=to;selected=null;tab="overview";$("search").value="";render();}
+function modal(title,body){$("dialog-title").textContent=title;$("dialog-body").innerHTML=body;if(!$("dialog").open)$("dialog").showModal();}
+function showGuide(){
+  modal("Field guide",'<h3>Pair a device</h3><p>Open this page in a secure, top-level tab in desktop Chrome or Edge, or Chrome on Android. Turn on the device, make it discoverable, and choose <b>Pair device</b>. Stock Safari on iPhone and iPad can explore examples. Live pairing requires Web Bluetooth.</p><h3>Inspect a profile</h3><p>The browser grants access to one selected device at a time. Overview shows reported values. Services lists readable, writable, and notifying characteristics. Fieldbook only reads a small set of standard hardware, battery, and environmental values.</p><h3>Identify an unfamiliar device</h3><p>Identification compares names and service signatures with published references. Its online lookup downloads public tables to your browser. To inspect a proprietary service, enter its UUID in Pairing options and choose the device again.</p><h3>Keep a copy</h3><p>Export JSON saves the selected profile. Download offline page saves this entire application as a single HTML file. For local pairing, serve the file from localhost, or publish it as <code>index.html</code> on GitHub Pages.</p><p>'+external(REF.chrome,"Web Bluetooth documentation")+'</p>');
+}
+function showOptions(){
+  modal("Pairing options",'<p>Standard hardware, battery, sensor, and known printer services are requested automatically. Add vendor service UUIDs to include them in the next browser permission request.</p><label class="field" for="custom">Additional service UUIDs</label><input class="textinput" id="custom" placeholder="e.g. fff1, 12345678-…" value="'+esc(extraServices.join(", "))+'"><p class="small">Separate IDs with commas or spaces. Choose the device again after saving.</p><div class="error" role="status" id="option-error"></div><div class="actions"><button class="primary" id="save-options">Save options</button></div>');
+  $("save-options").onclick=()=>{try{const parts=$("custom").value.trim().split(/[\s,]+/).filter(Boolean);extraServices=[...new Set(parts.map(normalizeUUID))];saveLocal(optionKey,extraServices);$("dialog").close();notice("Pairing options updated for your next device selection.");}catch(e){$("option-error").textContent=e.message;}};
+}
+function unavailable(){
+  if(!window.isSecureContext) return "Open the page over HTTPS or localhost to pair devices.";
+  if(!(document.permissionsPolicy||document.featurePolicy)?.allowsFeature?.("bluetooth") && window.top!==window.self) return "Open the page directly in a new tab. The embedded view may block Bluetooth access.";
+  if(!navigator.bluetooth?.requestDevice)return "This browser does not expose Web Bluetooth. Use desktop Chrome or Edge, or Chrome on Android. Examples work here.";
+  return "";
+}
+function describeError(e){
+  if(e.name==="NotFoundError")return "No device was selected or found. Wake the device and choose it again.";
+  if(e.name==="SecurityError" || e.name==="NotAllowedError")return "Bluetooth access was blocked. Open the page in its own tab and check this site’s Bluetooth permission.";
+  if(e.name==="NetworkError")return "The connection failed. Bring the device closer, close any other app using it, and try again.";
+  return e.message||"The Bluetooth request failed.";
+}
+function bind(device){
+  if(handles.get(device.id)===device)return;
+  handles.set(device.id,device);
+  device.addEventListener("gattserverdisconnected",()=>{if(current()?.id===device.id)renderInspector();});
+}
+function persistRecord(record){
+  const i=records.findIndex(d=>d.id===record.id);
+  if(i===-1)records.unshift(record);else records[i]=record;
+  saveLocal(memoryKey,records);
+}
+async function pairOrInspect(known=null, expectedId=null) {
+  if(busy)return;
+  const why=unavailable();
+  if(why){notice(why);$("notice").scrollIntoView({block:"nearest"});return;}
+  setBusy(true);notice("");
+  let device;
+  try{
+    device=known||await navigator.bluetooth.requestDevice(chooserOptions(extraServices));
+    if(expectedId && device.id!==expectedId) {
+      notice("You selected a different device. Use Pair device to add it, or reconnect and choose the saved device.");
+      return;
+    }
+    bind(device);
+    if(!records.some(d=>d.id===device.id))persistRecord({id:device.id,name:device.name||"Unnamed device",fields:{},services:[],issues:[],seen:null});
+    group="mine";tab="overview";selected=device.id;$("search").value="";render();
+    if(!device.gatt)throw new Error("The browser did not provide a GATT connection for this device.");
+    notice("Connecting to "+(device.name||"device")+"…");
+    const result=await readProfile(device,label=>notice("Reading "+label+"…"));
+    persistRecord(result);
+    notice(result.services.length?"Inspection complete. "+result.services.length+" visible service"+(result.services.length===1?"":"s")+".":"Connected. No requested services were visible. Add a known service UUID in Pairing options.");
+  }catch(e){notice((device?"Inspection incomplete. ":"")+describeError(e));}
+  finally {setBusy(false);render();}
+}
+async function restoreHandles(){
+  if(!navigator.bluetooth?.getDevices)return;
+  try{for(const device of await navigator.bluetooth.getDevices()) if(records.some(d=>d.id===device.id)) bind(device);renderInspector();}
+  catch{ /* Saved records remain available without Bluetooth permission. */ }
+}
+function issueExport(d) {
+  const payload={schema:"fieldbook-profile-v1",example:!!d.example,name:d.name,inspectedAt:d.seen,reported:d.fields,services:d.services,issues:d.issues,identification:infer(d)};
+  const link=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
+  link.href=url;link.download=(d.example?"example-":"")+(d.name.replace(/[^a-z0-9_-]+/gi,"-").slice(0,48)||"device")+".json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function removeDialog(d){
+  modal("Remove device record",'<p>Remove the saved readings for <b>'+esc(d.name)+'</b> from this browser? This also closes any active connection. Browser Bluetooth permissions can be managed in site settings.</p><div class="actions"><button class="primary" id="remove-confirm">Remove record</button>'+sub("cancel","Cancel")+'</div>');
+  $("remove-confirm").onclick=()=>{const device=handles.get(d.id);if(device?.gatt?.connected)device.gatt.disconnect();handles.delete(d.id);const i=records.findIndex(x=>x.id===d.id);if(i>=0)records.splice(i,1);saveLocal(memoryKey,records);$("dialog").close();notice("Device record removed.");render();};
+  $("dialog-body").querySelector('[data-action="cancel"]').onclick=()=>$("dialog").close();
+}
+async function clickInspector(event){
+  const btn=event.target.closest("button");if(!btn)return;
+  const d=current();if(!d)return;
+  if(btn.dataset.tab || btn.dataset.action==="evidence"){tab=btn.dataset.tab||"evidence";renderInspector();$("inspector").querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true});return;}
+  switch(btn.dataset.action){
+    case "export":issueExport(d);break;
+    case "inspect":if(!handles.has(d.id))notice("Select the saved device again in the browser chooser.");await pairOrInspect(handles.get(d.id),d.id);break;
+    case "disconnect":handles.get(d.id)?.gatt?.disconnect();notice("Disconnected. The latest readings are saved in this browser.");renderInspector();break;
+    case "remove":removeDialog(d);break;
+    case "lookup":
+      if(registryLoading)return;
+      registryLoading=true;registryError="";renderInspector();
+      try{await loadRegistry();}
+      catch{registryError="The registry could not be downloaded. Check your connection and try again. Bundled identification remains available.";}
+      finally{registryLoading=false;renderInspector();} break;
+  }
+}
+document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
+$("guide").onclick=showGuide;$("options").onclick=showOptions;$("close").onclick=()=>$("dialog").close();
+$("pair").onclick=()=>pairOrInspect();$("examples").onclick=()=>switchGroup("examples");$("mine").onclick=()=>switchGroup("mine");
+$("device-list").onclick=e=>{const row=e.target.closest("[data-device]");if(row){selected=row.dataset.device;tab="overview";render();$("device-list").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});}};
+$("search").oninput=render;$("inspector").onclick=clickInspector;
+const offlineURL=new URL(location.href);offlineURL.search="";offlineURL.hash="";$("download").href=offlineURL.href;
+if("ResizeObserver" in window)new ResizeObserver(()=>drawPrinterDiagram($("drawing"))).observe($("drawing"));
+else window.addEventListener("resize",()=>drawPrinterDiagram($("drawing")));
+drawPrinterDiagram($("drawing"));render();restoreHandles();
+</script>
+</body></html>
