@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Still — your private reading space</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23294032'/%3E%3Ctext x='8' y='24' font-family='Georgia' font-size='28' font-style='italic' fill='white'%3Es%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="reader.js"></script>
+</head>
+<body>
+  <a class="skip" href="#heading">Skip to stories</a>
+  <div class="shell">
+    <aside aria-label="Library">
+      <div class="brand">still<span>.</span></div>
+      <nav class="nav" aria-label="Reading lists">
+        <button data-view="all"><i data-icon="book"></i>All stories<span class="count" id="allCount"></span></button>
+        <button data-view="unread"><i data-icon="unread"></i>Unread<span class="count" id="unreadCount"></span></button>
+        <button data-view="saved"><i data-icon="save"></i>Saved<span class="count" id="savedCount"></span></button>
+        <button data-view="liked"><i data-icon="like"></i>Liked<span class="count" id="likedCount"></span></button>
+      </nav>
+      <section class="sidebarfeeds" aria-label="Sources">
+        <div class="sourcehead"><h2>Sources</h2><button data-open="add" aria-label="Add a feed"><i data-icon="plus"></i></button></div>
+        <div id="feedlist" class="feedlist"></div>
+      </section>
+      <button class="device" data-open="share"><i data-icon="transfer"></i> Import / export</button>
+    </aside>
+    <main class="main">
+      <header class="mast"><div id="today"></div><button id="refresh"><i data-icon="refresh"></i>Refresh</button></header>
+      <header class="header"><h1 tabindex="-1" id="heading">The daily read.</h1><p id="subtitle"></p></header>
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="Sort stories"><button data-tab="latest" class="active">Latest</button><button data-tab="oldest">Oldest</button></div>
+        <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Search stories" aria-label="Search stories"></label>
+        <button class="sources" data-open="manage"><i data-icon="sources"></i>Sources</button>
+      </div>
+      <p id="status" role="status"></p>
+      <section id="articles" aria-label="Stories"></section>
+      <button id="more" class="mutebtn" hidden>Show more stories</button>
+    </main>
+  </div>
+  <dialog id="addDialog" aria-labelledby="addTitle">
+    <form method="dialog" class="modal" id="addForm">
+      <div class="modalhead"><h2 id="addTitle">Add a source</h2><button type="button" class="close" data-close aria-label="Close">×</button></div>
+      <p>Follow an RSS, Atom or JSON Feed address.</p>
+      <label class="field" for="feedUrl">Feed URL</label>
+      <input id="feedUrl" class="full" type="url" required placeholder="https://example.com/feed.xml">
+      <label class="field" for="feedName">Name (optional)</label>
+      <input id="feedName" class="full" placeholder="Example Journal">
+      <label class="switch"><input id="feedCookies" type="checkbox"> Send browser cookies directly to this feed</label>
+      <p class="smallnote">Public feed addresses go through the proxy configured in Sources. Feeds that use cookies connect directly and require the publisher to allow browser access.</p>
+      <div class="buttonrow"><button class="primary" type="submit">Add feed</button><button type="button" class="mutebtn" data-close>Cancel</button></div>
+    </form>
+  </dialog>
+  <dialog id="manageDialog" aria-labelledby="sourcesTitle">
+    <div class="modal">
+      <div class="modalhead"><h2 id="sourcesTitle">Your sources</h2><button class="close" data-close aria-label="Close">×</button></div>
+      <p>Choose a source to read its stories.</p>
+      <input id="manageFilter" class="full" placeholder="Filter sources…" aria-label="Filter sources">
+      <div id="manageList"></div>
+      <div class="buttonrow"><button class="primary" data-open="add">Add feed</button><button class="mutebtn" id="manageRefresh">Refresh all</button></div>
+      <details><summary>Proxy settings</summary>
+        <label class="field" for="proxy">Feed proxy address</label>
+        <input id="proxy" class="full" placeholder="https://example.com/?url={url}">
+        <p class="smallnote">Enter a proxy address or a template containing <code>{url}</code>. Leave blank to fetch public feeds directly. The proxy receives the full feed address.</p>
+        <button class="mutebtn" id="saveProxy">Save proxy setting</button>
+      </details>
+    </div>
+  </dialog>
+  <dialog id="shareDialog" aria-labelledby="shareTitle">
+    <div class="modal">
+      <div class="modalhead"><h2 id="shareTitle">Import / export</h2><button class="close" data-close aria-label="Close">×</button></div>
+      <p>Move subscriptions between readers, or keep a copy of the stories in this view.</p>
+      <label class="field" for="exportFormat">File format</label>
+      <select class="full" id="exportFormat">
+        <optgroup label="Subscriptions"><option value="opml">OPML subscription list</option><option value="json">Still JSON subscriptions</option><option value="encrypted">Encrypted Still subscriptions</option></optgroup>
+        <optgroup label="Stories in this view"><option value="rss">RSS 2.0 stories</option><option value="atom">Atom 1.0 stories</option><option value="jsonfeed">JSON Feed 1.1 stories</option></optgroup>
+      </select>
+      <details id="encryption"><summary>Passphrase for encrypted files</summary>
+        <label class="field" for="passphrase">Passphrase</label><input class="full" id="passphrase" type="password" autocomplete="off" placeholder="At least 12 characters for export">
+      </details>
+      <div class="buttonrow"><button class="primary" id="exportFile">Export file</button><button class="mutebtn" id="importButton">Import a file</button>
+        <input id="importFile" type="file" accept=".opml,.xml,.atom,.rss,.json,application/xml,text/xml,application/json,application/rss+xml,application/atom+xml,application/feed+json" hidden>
+      </div>
+      <p class="smallnote">Import detects the format. OPML and Still files contain feed addresses. Story exports include all matching titles, links and cached summaries.</p>
+      <details><summary>Library tools</summary><div class="buttonrow"><button class="mutebtn" id="tastePrompt">Copy taste prompt</button><button class="mutebtn danger" id="clearAll">Erase local library</button></div></details>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
