@@ -1,0 +1,100 @@
+// Publisher feeds checked through Still’s default proxy. Following is opt-in.
+const directory = [
+    ["Space & Astronomy", "NASA Image of the Day", "https://www.nasa.gov/feeds/iotd-feed/", "A daily photograph from space missions and observatories."],
+    ["Science & Environment", "Quanta Magazine", "https://www.quantamagazine.org/feed/", "Reported features on physics, mathematics and biology."],
+    ["Programming, Data & DevOps", "Simon Willison", "https://simonwillison.net/atom/everything/", "Hands-on experiments in data, open source and AI."],
+    ["Space & Astronomy", "NOIRLab", "https://noirlab.edu/public/news/feed/", "Discoveries from ground-based observatories."],
+    ["Science & Environment", "Hidden Brain", "https://feeds.simplecast.com/kwWc0lhf", "A research-based podcast about behavior and the mind."],
+    ["Tech & Cybersecurity", "Darknet Diaries", "https://podcast.darknetdiaries.com/", "Reported audio stories about security incidents."],
+    ["Space & Astronomy", "NASA", "https://www.nasa.gov/feed/", "Mission updates and research from across the agency."],
+    ["Science & Environment", "Science News", "https://www.sciencenews.org/feed", "Independent reporting on discoveries across the sciences."],
+    ["Science & Environment", "BBC Science", "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", "Science, climate and the natural world."],
+    ["Apple & iOS", "MacStories", "https://www.macstories.net/feed/", "Independent coverage of Apple platforms and apps."],
+    ["Apple & iOS", "Swift.org", "https://www.swift.org/atom.xml", "Language releases and engineering notes from Swift."],
+    ["Apple & iOS", "Apple Newsroom", "https://www.apple.com/newsroom/rss-feed.rss", "Announcements directly from Apple."],
+    ["Programming, Data & DevOps", "Cloudflare", "https://blog.cloudflare.com/rss/", "Technical notes on networks, performance and reliability."],
+    ["Programming, Data & DevOps", "Hacker News via HNRSS", "https://hnrss.org/frontpage", "Front-page links in an independent feed from HNRSS."],
+    ["Programming, Data & DevOps", "Lobsters", "https://lobste.rs/rss", "Community-selected programming links and discussions."],
+    ["AI — Research & Tools", "Hugging Face", "https://huggingface.co/blog/feed.xml", "Open models, datasets and research tooling."],
+    ["AI — Research & Tools", "Import AI", "https://importai.substack.com/feed", "Jack Clark's research and policy newsletter."],
+    ["Tech & Cybersecurity", "Krebs on Security", "https://krebsonsecurity.com/feed/", "Independent investigations into cybercrime."],
+    ["Tech & Cybersecurity", "EFF Deeplinks", "https://www.eff.org/rss/updates.xml", "Digital rights, privacy and public policy."],
+    ["Tech & Cybersecurity", "Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", "Technology reporting and analysis."],
+].map(([category,name,url,description]) => ({category,name,url,description}));
+const coverPicks = [
+    {source:directory[0], title:"Webb reveals new details in a supernova remnant", link:"https://www.nasa.gov/image-detail/cas-a-webb-miri/", image:"cassiopeia.webp", date:"2026-11-24", tag:"Astronomy"},
+    {source:directory[1], title:"What can we learn from the absurdity of Boltzmann brains?", link:"https://www.quantamagazine.org/what-can-we-learn-from-the-absurdity-of-boltzmann-brains-20261207/", date:"2026-12-07", tag:"Physics"},
+    {source:directory[2], title:"Earshot: speech to text that stays on your device", link:"https://simonwillison.net/2026/Dec/8/earshot/", date:"2026-12-08", tag:"WebAssembly"}
+];
+const coverCredit = "NASA, ESA, CSA, STScI, Tea Temim, Rick Arendt and Dan Milisavljevic. Image processing by Joseph DePasquale (STScI).";
+
+// Verified publisher migrations retain the original library key for reading history.
+const repairedAddresses = new Map([
+    ["http://feeds.wnyc.org/radiolab", "https://feeds.simplecast.com/EmVW7VGp"],
+    ["http://feeds.feedburner.com/se-radio", "https://rss.libsyn.com/shows/21070/destinations/23379.xml"],
+    ["http://googleonlinesecurity.blogspot.com/atom.xml", "https://feeds.feedburner.com/GoogleOnlineSecurityBlog"],
+    ["https://blog.ml.cmu.edu/feed", "https://blog.ml.cmu.edu/feed/"],
+    ["https://www.space.com/feeds/all", "https://www.space.com/feeds.xml"],
+    ["https://www.nasa.gov/rss/dyn/breaking_news.rss", "https://www.nasa.gov/news-release/feed/"],
+    ["https://www.universetoday.com/feed/", "https://www.universetoday.com/rss.xml"],
+    ["http://feeds.bbci.co.uk/news/science_and_environment/rss.xml", "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"],
+    ["https://www.omnycontent.com/d/playlist/aaea4e69-af51-495e-afc9-a9760146922b/2a195077-f014-41d2-8313-ab190186b4c2/277bcd5c-0a05-4c14-8ba6-ab190186b4d5/podcast.rss", "https://feeds.megaphone.fm/VMP6255701211"],
+    ["https://www.popsci.com/arcio/rss/", "https://www.popsci.com/feed/"],
+    ["https://9to5mac.com/feed", "https://9to5mac.com/feed/"],
+    ["http://feeds.feedburner.com/TheiPhoneBlog", "https://feeds.feedburner.com/TheiPhoneBlog"],
+    ["http://feeds.macrumors.com/MacRumors-Mac", "https://feeds.macrumors.com/MacRumors-All"],
+    ["https://www.macstories.net/feed", "https://www.macstories.net/feed/"],
+    ["https://www.loopinsight.com/feed", "https://loopinsight.com/feed/"],
+    ["http://feeds.codenewbie.org/cnpodcast.xml", "https://feeds.codenewbie.org/cnpodcast.xml"],
+    ["https://feeds.feedburner.com/codinghorror", "https://blog.codinghorror.com/rss/"],
+    ["https://slack.engineering/feed", "https://slack.engineering/feed/"],
+    ["https://codeascraft.com/feed/atom/", "https://www.etsy.com/codeascraft/rss"],
+    ["http://feeds.feedburner.com/GDBcode", "https://feeds.feedburner.com/GDBcode"],
+    ["https://blog.jooq.org/feed", "https://blog.jooq.org/feed/"],
+    ["https://softwareengineeringdaily.com/category/podcast/feed", "https://softwareengineeringdaily.com/feed/podcast/"],
+    ["http://feeds.hanselman.com/ScottHanselman", "https://feeds.hanselman.com/ScottHanselman"],
+    ["http://6figuredev.com/feed/rss/", "https://6figuredev.com/feed/"],
+    ["https://github.blog/feed/", "https://blog.github.com/feed/"],
+    ["https://aws.amazon.com/blogs/machine-learning/feed", "https://aws.amazon.com/blogs/machine-learning/feed/"],
+    ["https://feeds.megaphone.fm/darknetdiaries", "https://podcast.darknetdiaries.com/"],
+    ["http://feeds.feedburner.com/darknethackers", "https://www.darknet.org.uk/feed/"],
+    ["http://krebsonsecurity.com/feed/", "https://krebsonsecurity.com/feed/"],
+    ["https://malicious.life/feed/podcast/", "https://feeds.redcircle.com/597cfd00-b29a-49c6-9622-03c8decfc35f"],
+    ["http://www.schneier.com/blog/index.rdf", "https://www.schneier.com/feed/atom/"],
+    ["http://securityaffairs.co/wordpress/feed", "https://securityaffairs.com/feed"],
+    ["http://feeds.soundcloud.com/users/soundcloud:users:261098918/sounds.rss", "https://feeds.soundcloud.com/users/soundcloud:users:261098918/sounds.rss"],
+    ["http://www.theregister.co.uk/security/headlines.atom", "https://api.theregister.com/api/v1/article?orderBy=published&site_id=2&remapper=rss&query=tag:security"],
+    ["https://aws.amazon.com/blogs/amazon-ai/feed", "https://aws.amazon.com/blogs/machine-learning/feed/"],
+    ["https://medium.com/feed/hackernoon", "https://hackernoon.com/feed"],
+    ["https://feeds.npr.org/510308/podcast.xml", "https://feeds.simplecast.com/kwWc0lhf"],
+    ["https://probablyscience.libsyn.com/rss", "https://rss.libsyn.com/shows/35408/destinations/88459.xml"],
+    ["http://www.smashingsecurity.com/rss", "https://feeds.redcircle.com/c478d684-038f-4b13-8507-bc32af486a2c"],
+]);
+// These public endpoints permit requests from the Pages origin and exceed proxy limits or require a redirect.
+const directAddresses = new Set([
+    "https://feeds.simplecast.com/EmVW7VGp",
+    "https://podcasts.files.bbci.co.uk/p002w557.rss",
+    "https://feeds.simplecast.com/kwWc0lhf",
+    "https://rss.libsyn.com/shows/35408/destinations/88459.xml",
+    "https://feeds.simplecast.com/dLRotFGk",
+    "https://developers.soundcloud.com/blog/blog.rss",
+    "https://feeds.megaphone.fm/cyberwire-daily-podcast",
+    "https://feeds.megaphone.fm/hacking-humans",
+    "https://feeds.redcircle.com/c478d684-038f-4b13-8507-bc32af486a2c"
+]);
+
+// Different publications and third-party feeds are suggestions, always chosen by the reader.
+const suggestedAlternatives = new Map([
+    ["https://news.ycombinator.com/rss", "Hacker News via HNRSS"],
+    ["https://feeds.soundcloud.com/users/soundcloud:users:261098918/sounds.rss", "Darknet Diaries"],
+    ["https://www.theguardian.com/science/space/rss", "NOIRLab"],
+    ["http://rss.sciam.com/sciam/60secsciencepodcast", "Hidden Brain"],
+    ["https://phys.org/rss-feed/", "Quanta Magazine"],
+    ["https://gizmodo.com/tag/science/rss", "Science News"],
+    ["http://rss.sciam.com/ScientificAmerican-Global", "Science News"],
+    ["https://developer.apple.com/news/rss/news.rss", "Swift.org"],
+    ["http://scripting.com/rss.xml", "Simon Willison"],
+    ["https://magazine.sebastianraschka.com/feed", "Hugging Face"],
+    ["https://techcrunch.com/tag/cybersecurity/feed/", "Krebs on Security"],
+    ["https://www.zdnet.com/topic/security/rss.xml", "EFF Deeplinks"],
+]);

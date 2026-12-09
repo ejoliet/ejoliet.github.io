@@ -4,7 +4,10 @@ const kids = (node, name) => Array.from(node?.children || []).filter((el) => el.
 const childText = (node, name) => kids(node, name)[0]?.textContent.trim() || "";
 
 export function xmlDocument(raw) {
-    const doc = new DOMParser().parseFromString(raw, "application/xml");
+    // Some RSS generators concatenate namespace declarations on the root element.
+    const xml = raw.replace(/^(\s*(?:<\?xml[^?]*\?>\s*)?<rss\b[^>]*>)/i,
+        root => root.replace(/(["'])(?=xmlns(?::[\w.-]+)?=)/g, "$1 "));
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
     if (doc.getElementsByTagNameNS("*", "parsererror").length) throw Error("The XML is malformed.");
     return doc;
 }
@@ -18,6 +21,28 @@ function articleURL(value, base) {
     }
 }
 
+function photo(value, base) {
+    const url = articleURL(value, base);
+    return url?.startsWith("https://") ? url : undefined;
+}
+function articleMedia(node, base) {
+    for (const el of node.getElementsByTagName("*")) {
+        const kind = el.localName, type = el.getAttribute("type") || "";
+        const isImage = kind === "thumbnail" || (kind === "content" && el.getAttribute("medium") === "image") || type.startsWith("image/");
+        if (isImage) {
+            const url = photo(el.getAttribute("url") || el.getAttribute("href"), base);
+            if (url) return url;
+        }
+    }
+    const html = childText(node, "encoded") || childText(node, "content") || childText(node, "description");
+    if (html.includes("<img")) {
+        const template = document.createElement("template");
+        template.innerHTML = html;
+        const img = [...template.content.querySelectorAll("img[src]")].find(el =>
+            !["1","0"].includes(el.getAttribute("width")) && !["1","0"].includes(el.getAttribute("height")));
+        return photo(img?.getAttribute("src"), base);
+    }
+}
 export function parseDocument(raw, sourceURL) {
     const doc =
         typeof raw === "string" ? (raw.trimStart().startsWith("{") ? JSON.parse(raw) : xmlDocument(raw)) : raw;
@@ -25,8 +50,10 @@ export function parseDocument(raw, sourceURL) {
         if (!/^https:\/\/jsonfeed\.org\/version\/1(?:\.1)?$/.test(doc.version) || !Array.isArray(doc.items))
             throw Error("Choose a JSON Feed or a Still subscription file.");
         const self = articleURL(doc.feed_url, sourceURL);
-        const items = doc.items.map((item) => ({
+        const items = (sourceURL ? doc.items.slice(0,150) : doc.items).map((item) => ({
             guid: item.id,
+            tags: Array.isArray(item.tags) ? item.tags : [],
+            image: photo(item.image || item.banner_image, sourceURL || self),
             title: item.title || item.content_text?.slice(0, 90),
             link: articleURL(item.url || item.external_url, sourceURL || self),
             summary: item.summary || item.content_text || text(item.content_html),
@@ -47,7 +74,8 @@ export function parseDocument(raw, sourceURL) {
         return base;
     };
     const self = articleURL(selfLink?.getAttribute("href"), baseFor(selfLink, sourceURL));
-    const items = kids(atom || root.localName === "RDF" ? root : channel, atom ? "entry" : "item").map(
+    const nodes = kids(atom || root.localName === "RDF" ? root : channel, atom ? "entry" : "item");
+    const items = (sourceURL ? nodes.slice(0,150) : nodes).map(
         (node) => {
             const linkNode = kids(node, "link").find(
                 (el) => !el.hasAttribute("rel") || el.getAttribute("rel") === "alternate",
@@ -56,6 +84,8 @@ export function parseDocument(raw, sourceURL) {
             return {
                 guid: childText(node, "id") || childText(node, "guid"),
                 title: childText(node, "title"),
+                tags: [...kids(node, "category"), ...kids(node,"subject")].map(el => el.getAttribute("term") || el.textContent),
+                image: articleMedia(node, baseFor(node, sourceURL || self) || rawLink),
                 link: articleURL(rawLink, baseFor(linkNode, sourceURL || self)),
                 summary: text(
                     childText(node, "summary") ||
@@ -133,6 +163,8 @@ export function exportStories(format, title, articles) {
         id: "urn:still:story:" + a.id,
         title: a.title,
         url: safeURL(a.link) || undefined,
+        tags: a.tags?.length ? a.tags : undefined,
+        image: a.image || undefined,
         content_text: a.summary || a.title,
         date_published: new Date(a.timestamp).toISOString(),
     }));
@@ -152,8 +184,8 @@ export function exportStories(format, title, articles) {
     const body = entries
         .map((item) =>
             atom
-                ? `<entry><id>${item.id}</id><title>${esc(item.title)}</title><updated>${item.date_published}</updated>${item.url ? `<link href="${esc(item.url)}"/>` : ""}<content type="text">${esc(item.content_text)}</content></entry>`
-                : `<item><guid isPermaLink="false">${item.id}</guid><title>${esc(item.title)}</title>${item.url ? `<link>${esc(item.url)}</link>` : ""}<pubDate>${new Date(item.date_published).toUTCString()}</pubDate><description>${esc(item.content_text)}</description></item>`,
+                ? `<entry>${(item.tags || []).map(t => `<category term="${esc(t)}"/>`).join("")}<id>${item.id}</id><title>${esc(item.title)}</title><updated>${item.date_published}</updated>${item.url ? `<link href="${esc(item.url)}"/>` : ""}<content type="text">${esc(item.content_text)}</content></entry>`
+                : `<item>${(item.tags || []).map(t => `<category>${esc(t)}</category>`).join("")}<guid isPermaLink="false">${item.id}</guid><title>${esc(item.title)}</title>${item.url ? `<link>${esc(item.url)}</link>` : ""}<pubDate>${new Date(item.date_published).toUTCString()}</pubDate><description>${esc(item.content_text)}</description></item>`,
         )
         .join("\n");
     const xml = atom
