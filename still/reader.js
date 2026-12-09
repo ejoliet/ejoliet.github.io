@@ -99,6 +99,8 @@ function mergeStories(source, parsed, imported = false) {
             read: previous?.read || false,
             saved: previous?.saved || false,
             score: previous?.score || 0,
+            image: item.image || previous?.image,
+            tags: [...new Set((item.tags || []).filter(t => typeof t === "string").map(t=>t.trim().slice(0,72)).filter(Boolean))].slice(0,16),
             imported: imported || previous?.imported || false,
         });
     }
@@ -117,7 +119,9 @@ function proxyTemplate(value) {
     return parsed.href.replace("%7Burl%7D", "{url}");
 }
 async function fetchFeed(f) {
-    const url = state.proxy && !f.cookies ? state.proxy.replace("{url}", encodeURIComponent(f.url)) : f.url;
+    const address = feedAddress(f);
+    const direct = !f.cookies && state.proxy === DEFAULT_PROXY && directAddresses.has(address);
+    const url = state.proxy && !f.cookies && !direct ? state.proxy.replace("{url}", encodeURIComponent(address)) : address;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 14000);
     try {
@@ -126,21 +130,29 @@ async function fetchFeed(f) {
             signal: controller.signal,
             cache: "no-store",
         });
-        if (!response.ok)
-            throw Error("HTTP " + response.status + " " + (await response.text()).slice(0, 80).trim());
+        if (!response.ok) {
+            const reason = {401:"Publisher requires a login",403:"Publisher denied access",404:"Feed address missing",410:"Feed retired",413:"Feed exceeds the proxy size limit",429:"Publisher rate limit",502:"Publisher or proxy could not deliver this feed"};
+            const upstream = response.status === 502 && state.proxy && !direct
+                ? /^Upstream HTTP (\d{3})$/.exec((await response.text()).trim()) : null;
+            const status = upstream ? Number(upstream[1]) : response.status;
+            throw Error((reason[status] || "Request failed") + " (HTTP " + status + ")");
+        }
         const xml = await response.text();
+        if (/^\s*(?:<!doctype html|<html[\s>])/i.test(xml)) throw Error("This address returned a web page. Enter a feed address.");
         const { parseDocument } = await import("./formats.js");
-        const parsed = parseDocument(xml, f.url);
-        if (!state.feeds.includes(f)) return 0;
+        const parsed = parseDocument(xml, address);
+        if (!state.feeds.includes(f) || feedAddress(f) !== address) return 0;
         if (!f.customName && parsed.title) f.name = String(parsed.title);
-        f.lastError = "";
+        f.lastError = parsed.items.length ? "" : "Publisher returned an empty feed.";
+        f.latestStory = Math.max(0, ...parsed.items.map(item => Date.parse(item.date) || 0));
         f.updated = Date.now();
         mergeStories(f, parsed);
-        return parsed.items.length;
+        return parsed.items.length || -1;
     } catch (e) {
+        if (!state.feeds.includes(f) || feedAddress(f) !== address) return 0;
         f.lastError = e.name === "AbortError" ? "Timed out" : String(e.message || e);
         if (e.name === "TypeError")
-            f.lastError += state.proxy
+            f.lastError += state.proxy && !direct && !f.cookies
                 ? " (blocked: proxy must allow origin " + location.origin + ")"
                 : " (CORS: set a proxy under Manage feeds)";
         return -1;
@@ -191,14 +203,16 @@ async function refresh(feeds = state.feeds) {
 }
 function filtered(names = new Map(state.feeds.map((f) => [f.url, f.name]))) {
     const q = $("#search").value.toLowerCase().trim();
+    const allowed = category ? new Set(state.feeds.filter(f => sourceFolders(f).includes(category)).map(f => f.url)) : null;
     return state.articles
         .filter(
             (a) =>
+                (!allowed || allowed.has(a.feed)) && (!activeTag || a.tags?.includes(activeTag)) &&
                 (!feedSelection || a.feed === feedSelection) &&
                 (view !== "unread" || !a.read) &&
                 (view !== "saved" || a.saved) &&
                 (view !== "liked" || a.score > 0) &&
-                (!q || (a.title + " " + a.summary + " " + (names.get(a.feed) || "")).toLowerCase().includes(q)),
+                (!q || (a.title + " " + a.summary + " " + (a.tags || []).join(" ") + " " + (names.get(a.feed) || "")).toLowerCase().includes(q)),
         )
         .sort((a, b) => (sort === "latest" ? b.timestamp - a.timestamp : a.timestamp - b.timestamp));
 }
@@ -233,19 +247,75 @@ document.body.insertAdjacentHTML(
 );
 $$("[data-icon]").forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
 
+let category = "", activeTag = "", editing = null;
+const sourceByAddress = new Map(directory.map(s => [s.url, s]));
+const topicNames = [...new Set(directory.map(s => s.category))];
+const shortTopic = name => ({
+    "Space & Astronomy":"Space", "Science & Environment":"Science", "Programming, Data & DevOps":"Engineering",
+    "AI — Research & Tools":"AI", "Tech & Cybersecurity":"Technology", "Apple & iOS":"Apple"
+})[name] || name;
+
+function feedAddress(f) {
+    return f.address || (!f.cookies && repairedAddresses.get(f.url)) || f.url;
+}
+function sourceFolders(f) {
+    if (f.folders?.length) return f.folders;
+    return [sourceByAddress.get(feedAddress(f))?.category || "Uncategorized"];
+}
+function directoryTopicFor(f) {
+    return sourceFolders(f).find(c => topicNames.includes(c)) || sourceByAddress.get(feedAddress(f))?.category || "";
+}
+function renderTopics() {
+    const topics = state.feeds.length ? [...new Set(state.feeds.flatMap(sourceFolders))] : topicNames;
+    $("#topics").innerHTML = ["",...topics].map(c =>
+        `<button data-category="${esc(c)}" aria-pressed="${category === c}">${esc(c ? shortTopic(c) : "All topics")}</button>`
+    ).join("") + (activeTag ? `<button class="tag-active" data-clear-tag aria-label="Clear tag ${esc(activeTag)}">#${esc(activeTag)} ×</button>` : "");
+    $("#categoryNames").innerHTML = [...new Set([...topics,...topicNames])].map(c => `<option value="${esc(c)}"></option>`).join("");
+}
+function publicationCard(s) {
+    const followed = state.feeds.some(f => feedAddress(f) === s.url);
+    return `<div class="publication"><div><small>${esc(shortTopic(s.category))}</small><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p></div><button class="follow" data-follow="${esc(s.url)}" aria-label="${followed ? "Following" : "Follow"} ${esc(s.name)}" ${followed ? "disabled" : ""}>${followed ? "Following" : "+ Follow"}</button></div>`;
+}
+function renderDirectory(topic, preferred = "") {
+    $("#directoryTopic").innerHTML = ["",...topicNames].map(c => `<option value="${esc(c)}">${esc(c || "All categories")}</option>`).join("");
+    $("#directoryTopic").value = topicNames.includes(topic) ? topic : "";
+    const group = directory.filter(s => !$("#directoryTopic").value || s.category === $("#directoryTopic").value);
+    group.sort((a,b) => Number(b.name === preferred) - Number(a.name === preferred));
+    $("#directoryList").innerHTML = group.map(publicationCard).join("");
+}
+function recommendations() {
+    const available = directory.filter(s => (!category || s.category === category) && !state.feeds.some(f => feedAddress(f) === s.url));
+    $("#recommendations").innerHTML = `<div class="sectionhead"><h2>Sources to follow</h2><button data-open="discover">Browse all</button></div><div class="pubgrid">${available.slice(0,3).map(publicationCard).join("") || "<p>Browse all categories for more publications.</p>"}</div>`;
+}
+function quietFeed(f) {
+    return f.latestStory > 0 && Date.now() - f.latestStory > 180 * 86400000;
+}
 function renderManager() {
     const q = $("#manageFilter").value.trim().toLowerCase();
-    const matches = state.feeds.filter((f) => (f.name + " " + f.url).toLowerCase().includes(q));
-    $("#manageList").innerHTML =
-        matches
-            .map(
-                (f) =>
-                    `<div class="manageitem"><div><button data-feed="${esc(f.url)}">${esc(f.name)}</button><small>${esc(f.lastError || (f.local ? "Imported file" : f.url))}</small></div><button data-remove="${esc(f.url)}" aria-label="Remove ${esc(f.name)}">Remove</button></div>`,
-            )
-            .join("") || `<p>${q ? "No matching feeds." : "No feeds yet."}</p>`;
+    const matches = state.feeds.filter(f => (!$("#problems").checked || f.lastError || quietFeed(f)) &&
+        (f.name+" "+feedAddress(f)+" "+sourceFolders(f).join(" ")).toLowerCase().includes(q));
+    $("#manageList").innerHTML = matches.map(f => `<section class="source-entry">
+        <button class="source-title" data-feed="${esc(f.url)}">${esc(f.name)}</button>
+        <small>${esc(sourceFolders(f).join(" / "))} · ${f.local ? "Imported file" : esc(feedAddress(f))}</small>
+        ${f.lastError ? `<p class="source-error">${esc(f.lastError)}</p>` : quietFeed(f) ? `<p>Latest dated story: ${esc(date(f.latestStory))}.</p>` : ""}
+        <div class="source-tools">${f.local ? "" : `<button data-edit="${esc(f.url)}">Edit</button><button data-retry="${esc(f.url)}">Retry</button>`}${f.lastError || quietFeed(f) ? `<button data-alternatives="${esc(f.url)}">Find alternatives</button>` : ""}<button data-remove="${esc(f.url)}">Remove</button></div></section>`).join("") || "<p>No matching sources.</p>";
+}
+function pickCard(p, i) {
+    return `<article class="pick ${i === 0 && p.image ? "cover" : "brief"}">${p.image ? `<img src="${esc(p.image)}" srcset="cassiopeia-small.webp 480w, cassiopeia.webp 745w" sizes="(max-width:645px) 100vw, 52vw" alt="Cassiopeia A in infrared light" width="745" height="680">` : ""}
+        <div class="pick-copy"><div class="byline">${esc(p.source.name)}</div>
+        <h2><a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a></h2>
+        <div class="pick-meta"><span>${esc(p.tag)}</span><time datetime="${p.date}">${date(Date.parse(p.date+"T12:00:00"))}</time></div>
+        </div></article>`;
+}
+function renderPicks() {
+    const q = $("#search").value.toLowerCase().trim();
+    const picks = coverPicks.filter(p => (!category || p.source.category === category) &&
+        (!q || [p.title, p.tag, p.source.name].join(" ").toLowerCase().includes(q)));
+    return picks.length ? `<section aria-label="Selected stories" class="spread">${picks.map(pickCard).join("")}</section>${picks.some(p=>p.image) ? `<details class="credits"><summary>Cover photo credits</summary>${esc(coverCredit)}</details>` : ""}`
+        : '<p class="no-stories">Follow a source below to start reading this topic.</p>';
 }
 
-function storyRow(a, name) {
+function storyRow(a, name, position) {
     const actions = [
         [`data-toggle-save="${a.id}"`, "save", a.saved ? "Unsave" : "Save for later", a.saved],
         [`data-toggle-read="${a.id}"`, a.read ? "unread" : "read", a.read ? "Mark unread" : "Mark read", false],
@@ -261,7 +331,10 @@ function storyRow(a, name) {
     const title = a.link
         ? `<a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer" data-read="${a.id}">${esc(a.title)}</a>`
         : esc(a.title);
-    return `<article class="article"><div><div class="meta">${a.read ? "" : '<span class="unreadpin" title="Unread"></span>'}<span>${esc(name)}</span> · <time datetime="${new Date(a.timestamp).toISOString()}">${relative(a.timestamp)}</time></div><h2>${title}</h2>${a.summary ? `<p>${esc(a.summary)}</p>` : ""}</div><div class="actions">${actions}</div></article>`;
+    const picture = a.image ? `<img class="story-photo" src="${esc(a.image)}" alt="" loading="${position < 1 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer">` : "";
+    const tags = (a.tags || []).slice(0,3).map(t => `<button class="story-tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join("");
+    return `<article class="article ${position === 0 ? "lead" : ""} ${picture ? "illustrated" : ""}">${picture}<div class="story-copy"><div class="meta">${a.read ? "" : '<span class="unreadpin" title="Unread"></span>'}<span>${esc(name)}</span> · <time datetime="${new Date(a.timestamp).toISOString()}">${relative(a.timestamp)}</time></div><h2>${title}</h2>${a.summary ? `<p>${esc(a.summary)}</p>` : ""}<div class="story-tags">${tags}</div><div class="actions">${actions}</div></div></article>`;
+
 }
 
 function render() {
@@ -292,22 +365,19 @@ function render() {
             .join("") || '<button class="feedbutton" data-open="add">Add your first feed</button>';
     if ($("#manageDialog").open) renderManager();
     const list = filtered(names);
-    $("#heading").textContent = feedSelection
-        ? names.get(feedSelection)
-        : { all: "The daily read.", unread: "To be read.", saved: "Worth keeping.", liked: "More like this." }[
-              view
-          ];
-    $("#subtitle").textContent = state.feeds.length
-        ? `${list.length} ${list.length === 1 ? "story" : "stories"} · ${feedSelection ? "Selected source" : state.feeds.length + (state.feeds.length === 1 ? " source" : " sources")}`
-        : "Your library stays on this device.";
-    const firstRun = !state.feeds.length;
-    $("#articles").innerHTML =
-        list
-            .slice(0, visibleCount)
-            .map((a) => storyRow(a, names.get(a.feed) || "Feed"))
-            .join("") ||
-        `<div class="empty"><img class="plate" src="plate.svg" width="360" height="210" alt=""><div><h2>${firstRun ? "Start your reading list." : "A quiet moment."}</h2><p>${firstRun ? "Follow a publication you love, or bring your subscriptions from another reader." : "No stories match this view. Try another source or search."}</p>${firstRun ? '<div class="buttonrow"><button class="primary" data-open="add">Add a feed</button><button class="textbtn" data-open="share">Import a file</button></div>' : ""}</div></div>`;
+    const sample = !state.feeds.length && view === "all";
+    $("#heading").textContent = feedSelection ? names.get(feedSelection) : category ? shortTopic(category) :
+        ({all:"Front page", unread:"Unread", liked:"Liked stories", saved:"Saved stories"})[view];
+    $("#subtitle").textContent = sample ? "Editor’s picks" : `${list.length} ${list.length === 1 ? "story" : "stories"}`;
+    renderTopics();
+    $(".tabs").hidden = sample;
+    const rows = list.slice(0, visibleCount).map((a,i) => storyRow(a, names.get(a.feed) || "Feed", i));
+    $("#articles").innerHTML = sample ? renderPicks() : rows.length ?
+        `<div class="spread">${rows.slice(0,3).join("")}</div>${rows.length > 3 ? '<div class="sectionhead"><h2>More stories</h2></div><div class="story-grid">'+rows.slice(3).join("")+'</div>' : ""}`
+        : '<div class="no-stories"><h2>No stories in this view.</h2><p>Try another topic, refresh your feeds, or discover a new source.</p></div>';
     $("#more").hidden = list.length <= visibleCount;
+    recommendations();
+
 }
 function show(name) {
     const el = $("#" + name + "Dialog");
@@ -315,6 +385,7 @@ function show(name) {
         renderManager();
         $("#proxy").value = state.proxy || "";
     }
+    if (name === "discover") renderDirectory(category);
     el.showModal();
     if (name === "add") $("#feedUrl").focus();
 }
@@ -405,6 +476,7 @@ async function keyFrom(pass, salt) {
 async function exportData(encrypted) {
     const feeds = state.feeds
         .filter((f) => !f.local)
+        .map(f => ({...f, url:feedAddress(f)}))
         .map(({ url, name, cookies, customName, folders }) => ({
             folders,
             url,
@@ -457,11 +529,12 @@ async function importSubscriptions(payload) {
     }
     if (payload.type !== "still-feeds" || !Array.isArray(payload.feeds))
         throw Error("Unknown subscription format.");
-    const seen = new Set(state.feeds.map((f) => f.url));
+    const seen = new Set(state.feeds.map(feedAddress));
     let added = 0,
         skipped = 0;
     for (const f of payload.feeds) {
-        const url = safeURL(f?.url);
+        const original = safeURL(f?.url);
+        const url = (!f?.cookies && repairedAddresses.get(original)) || original;
         if (!url || seen.has(url)) {
             skipped++;
             continue;
@@ -505,6 +578,7 @@ async function doImport(file) {
                 };
                 state.feeds.push(feed);
             }
+            category = activeTag = "";
             mergeStories(feed, parsed, true);
             feedSelection = source;
             view = "all";
@@ -553,18 +627,47 @@ async function init() {
 document.addEventListener("click", async (e) => {
     const b = e.target.closest("button,a[data-read]");
     if (!b) return;
+    if (b.hasAttribute("data-category")) {
+        category = b.dataset.category; activeTag = ""; feedSelection = null; visibleCount = 40; render();
+    }
+    if (b.dataset.tag || b.hasAttribute("data-clear-tag")) {
+        activeTag = b.dataset.tag === activeTag ? "" : b.dataset.tag || ""; visibleCount = 40; render();
+    }
+    if (b.dataset.follow) {
+        const source = sourceByAddress.get(b.dataset.follow);
+        if (!source || state.feeds.some(f => feedAddress(f) === source.url)) return;
+        const feed = {url:source.url,name:source.name,customName:true,folders:[source.category]};
+        state.feeds.push(feed); await save(); render();
+        if ($("#discoverDialog").open) renderDirectory($("#directoryTopic").value);
+        refresh([feed]);
+    }
+    if (b.dataset.edit) {
+        editing = state.feeds.find(f=>f.url === b.dataset.edit);
+        $("#editUrl").value = feedAddress(editing);
+        $("#editFolder").value = editing.folders?.at(-1) || "";
+        $("#manageDialog").close(); show("edit");
+    }
+    if (b.dataset.retry) refresh(state.feeds.filter(f=>f.url === b.dataset.retry));
+    if (b.dataset.alternatives) {
+        const f = state.feeds.find(f=>f.url === b.dataset.alternatives);
+        const preferred = suggestedAlternatives.get(feedAddress(f)) || suggestedAlternatives.get(f.url);
+        const topic = directory.find(s => s.name === preferred)?.category || directoryTopicFor(f);
+        $("#manageDialog").close(); show("discover"); renderDirectory(topic, preferred);
+    }
     if (b.dataset.open) {
         if (b.dataset.open === "add" && $("#manageDialog").open) $("#manageDialog").close();
         show(b.dataset.open);
     }
     if (b.hasAttribute("data-close")) b.closest("dialog").close();
     if (b.dataset.view) {
+        category = activeTag = "";
         visibleCount = 40;
         view = b.dataset.view;
         feedSelection = null;
         render();
     }
     if (b.dataset.feed) {
+        category = activeTag = "";
         if ($("#manageDialog").open) $("#manageDialog").close();
         visibleCount = 40;
         feedSelection = b.dataset.feed;
@@ -596,14 +699,16 @@ document.addEventListener("click", async (e) => {
 });
 $("#addForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const url = safeURL($("#feedUrl").value.trim());
+    const original = safeURL($("#feedUrl").value.trim());
+    const url = (!$("#feedCookies").checked && repairedAddresses.get(original)) || original;
     if (!url) return toast("Enter a valid HTTPS or HTTP URL");
-    if (state.feeds.some((f) => f.url === url)) return toast("Feed already in your library");
+    if (state.feeds.some((f) => feedAddress(f) === url)) return toast("Feed already in your library");
     const n = $("#feedName").value.trim();
     const feed = {
         url,
         name: n || new URL(url).hostname,
         customName: !!n,
+        folders: $("#addFolder").value.trim() ? [$("#addFolder").value.trim()] : [],
         cookies: $("#feedCookies").checked,
         lastError: "",
     };
@@ -621,6 +726,28 @@ $("#search").addEventListener("input", () => {
 $("#more").addEventListener("click", () => {
     visibleCount += 40;
     render();
+});
+$("#articles").addEventListener("error", e => {
+    if (e.target.matches?.(".story-photo")) {
+        e.target.closest(".article")?.classList.remove("illustrated");
+        e.target.remove();
+    }
+}, true);
+$("#directoryTopic").addEventListener("change", e=>renderDirectory(e.target.value));
+$("#problems").addEventListener("change",renderManager);
+$("#editForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    if (!editing || !state.feeds.includes(editing)) return;
+    const address = safeURL($("#editUrl").value.trim());
+    if (!address) return toast("Enter an HTTP or HTTPS feed address");
+    const feed = editing, before = feedAddress(feed);
+    if (state.feeds.some(f=>f !== feed && feedAddress(f) === address)) return toast("That feed is already in your library");
+    if (feed.cookies && new URL(address).origin !== new URL(before).origin) feed.cookies = false;
+    feed.address = address;
+    const name = $("#editFolder").value.trim();
+    if (name !== (feed.folders?.at(-1) || "")) feed.folders = name ? [name] : [];
+    await save(); $("#editDialog").close(); category = activeTag = ""; render(); show("manage");
+    if (address !== before || feed.lastError) refresh([feed]);
 });
 $("#manageFilter").addEventListener("input", renderManager);
 $("#refresh").addEventListener("click", () => refresh());
@@ -648,7 +775,7 @@ $("#exportFile").addEventListener("click", async () => {
         if (format === "opml")
             download(
                 "still-subscriptions.opml",
-                exportOPML(state.feeds.filter((f) => !f.local)),
+                exportOPML(state.feeds.filter((f) => !f.local).map(f=>({...f,url:feedAddress(f)}))),
                 "text/x-opml",
             );
         else if (format === "json" || format === "encrypted") await exportData(format === "encrypted");
@@ -671,6 +798,6 @@ $("#clearAll").addEventListener("click", async () => {
     view = "all";
     render();
     $("#shareDialog").close();
-    toast("Local library erased");
+    category = activeTag = ""; render(); toast("Local library erased");
 });
 init();
