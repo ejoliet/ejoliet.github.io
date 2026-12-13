@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Open Muse chat or Space</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, system-ui, sans-serif;
+         display: grid; place-items: center; min-height: 100dvh; padding: 24px; }
+  main { width: min(560px, 100%); }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { margin: 8px 0; opacity: .85; }
+  code { font-size: 13px; word-break: break-all; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+  a.btn, button { appearance: none; border: 1px solid currentColor; border-radius: 12px;
+    padding: 12px 16px; font: inherit; font-weight: 600; text-decoration: none;
+    color: inherit; background: transparent; cursor: pointer; }
+  a.primary, button.primary { background: #6d28d9; border-color: #6d28d9; color: #fff; }
+  input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #8888;
+    font: inherit; background: transparent; color: inherit; }
+  .err { color: #dc2626; font-weight: 600; }
+  .small { font-size: 13px; opacity: .7; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Open Muse chat or Space</h1>
+
+  <section id="go" hidden>
+    <p id="status">Opening…</p>
+    <p><code id="target-label"></code></p>
+    <div class="row">
+      <a class="btn primary" id="app-link" href="#">Open in Muse app</a>
+      <a class="btn" id="app-link-alt" href="#" hidden>Try alternate app link</a>
+      <a class="btn" id="web-link" href="#">Open on muse.ai</a>
+      <button id="copy-relay" type="button">Copy relay link</button>
+    </div>
+    <p class="small" id="hint"></p>
+  </section>
+
+  <section id="form">
+    <p>Paste a chat UUID, a Space slug, or a
+      <code>muse.ai/thread/…</code> / <code>muse.ai/library/artifacts/…</code> URL:</p>
+    <input id="input" autocomplete="off" autocapitalize="off" spellcheck="false"
+           placeholder="bookmark-vault  or  xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+    <p class="err" id="error" hidden>That is neither a chat UUID nor a valid Space slug.</p>
+    <div class="row">
+      <button class="primary" id="open" type="button">Open</button>
+      <button id="copy" type="button">Copy relay link</button>
+    </div>
+    <p class="small">Relay formats: <code id="format-chat"></code> and
+    <code id="format-space"></code><br>
+    Hash-only by design: the ID/slug stays in your browser and is never sent
+    to this page's host. This only routes to your own signed-in Muse account;
+    it does not publish or share the Space.</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const isMobile = () =>
+  /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+// Returns {kind:"chat", id} | {kind:"space", slug} | null.
+// Strictly anchored forms only (Codex review 2026-12-12): bare UUID, bare
+// slug, #s/<slug>, https://muse.ai/thread/<uuid>,
+// https://muse.ai/library/artifacts/<slug>, hatch://thread/<uuid>,
+// hatch://s/<slug>, hatch://space/<slug>. A trailing &manual is stripped.
+const UUID_SRC = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const SLUG_SRC = "[a-z0-9][a-z0-9-]*";
+function parseTarget(raw) {
+  const s = String(raw || "").trim().replace(/&manual$/, "");
+  let m = s.match(new RegExp(`^#?(${UUID_SRC})$`, "i"))
+    || s.match(new RegExp(`^(?:(?:https://)?muse\\.ai/thread|hatch://thread)/(${UUID_SRC})/?$`, "i"));
+  if (m) return { kind: "chat", id: m[1].toLowerCase() };
+  m = s.match(new RegExp(`^#?s/(${SLUG_SRC})$`, "i"))
+    || s.match(new RegExp(`^(?:(?:https://)?muse\\.ai/library/artifacts|hatch://(?:space|s))/(${SLUG_SRC})/?$`, "i"))
+    || s.match(new RegExp(`^#?(${SLUG_SRC})$`, "i"));
+  if (m && m[1].length <= 128 && /^[\x00-\x7F]+$/.test(m[1]))
+    return { kind: "space", slug: m[1].toLowerCase() };
+  return null;
+}
+
+const urls = (t) => t.kind === "chat" ? {
+  app: "hatch://thread/" + t.id,
+  appAlt: null,
+  web: "https://muse.ai/thread/" + t.id,
+  relay: location.origin + location.pathname + "#" + t.id,
+  label: "chat " + t.id,
+} : {
+  // Both app-scheme forms verified on Emmanuel's iPhone 2026-12-12.
+  app: "hatch://space/" + t.slug,
+  appAlt: "hatch://s/" + t.slug,
+  web: "https://muse.ai/library/artifacts/" + t.slug,
+  relay: location.origin + location.pathname + "#s/" + t.slug,
+  label: "space " + t.slug,
+};
+
+let navTimer = null, statusTimer = null;
+function cancelPending() {
+  if (navTimer) clearTimeout(navTimer);
+  if (statusTimer) clearTimeout(statusTimer);
+  navTimer = statusTimer = null;
+}
+
+function show(t) {
+  cancelPending();
+  const manual = /&manual$/.test(location.hash);
+  const u = urls(t);
+  $("form").hidden = true;
+  $("go").hidden = false;
+  $("target-label").textContent = u.label;
+  $("app-link").href = u.app;
+  $("web-link").href = u.web;
+  $("app-link-alt").hidden = !u.appAlt;
+  if (u.appAlt) $("app-link-alt").href = u.appAlt;
+  $("copy-relay").onclick = () => navigator.clipboard?.writeText(u.relay).catch(() => {});
+  $("hint").textContent =
+    "If nothing happens, tap “Open in Muse app” — some browsers only follow " +
+    "app links from a tap. On desktop this page goes to muse.ai instead " +
+    "(sign-in required, same account).";
+  if (manual) { $("status").textContent = "Ready — choose where to open it:"; return; }
+  $("status").textContent = "Opening…";
+  const target = isMobile() ? u.app : u.web;
+  navTimer = setTimeout(() => { location.href = target; }, 600);
+  statusTimer = setTimeout(() => {
+    if (!document.hidden) $("status").textContent = "Still here? Tap a button below:";
+  }, 2600);
+}
+
+$("format-chat").textContent = location.origin + location.pathname + "#<chat-id>";
+$("format-space").textContent = location.origin + location.pathname + "#s/<space-slug>";
+const initial = parseTarget(location.hash);
+if (initial) show(initial);
+
+function fromInput() {
+  const t = parseTarget($("input").value);
+  $("error").hidden = !!t;
+  return t;
+}
+$("open").onclick = () => {
+  const t = fromInput();
+  if (t) { history.replaceState(null, "", new URL(urls(t).relay).hash); show(t); }
+};
+$("copy").onclick = () => { const t = fromInput(); if (t) navigator.clipboard?.writeText(urls(t).relay).catch(() => {}); };
+$("input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("open").click(); });
+addEventListener("hashchange", () => {
+  cancelPending();
+  const t = parseTarget(location.hash);
+  if (t) show(t);
+  else { $("go").hidden = true; $("form").hidden = false; }
+});
+</script>
+</body>
+</html>
