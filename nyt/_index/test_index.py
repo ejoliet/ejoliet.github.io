@@ -11,6 +11,19 @@ DOCUMENT = dict(print_section='A', print_page='1', pub_date='2026-12-07',
 
 
 class PhotoIndexTests(unittest.TestCase):
+    def test_planck_photo_and_print_dates(self):
+        sky=json.JSONDecoder().raw_decode(PAGE.read_text().split(DATA)[1])[0]
+        row=sky['2013-03-22'][0]
+        self.assertEqual(row[3:5],['Deep space','planck'])
+        self.assertEqual(row[6]['articlePage'],'A10')
+        self.assertTrue(in_topic('Page-one photos',row))
+        self.assertTrue(in_topic('Page-one photos',sky['2026-04-07'][0]))
+        self.assertFalse(in_topic('Page-one photos',sky['2025-06-24'][0]))
+        for day,word in [('2023-04-21','Starship'),('2023-08-24','Chandrayaan-3')]:
+            hits=[d for d,rows in sky.items() for r in rows if r[1]==sky[day][0][1]]
+            self.assertEqual(hits,[day])
+            self.assertIn(word,str(sky[day][0]))
+
     def test_photo_fields(self):
         for fields in [
             dict(multimedia=[{'caption':'NASA Roman first images'}]),

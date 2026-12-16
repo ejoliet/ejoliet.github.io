@@ -5,10 +5,31 @@
     "print_page": "1",
     "pub_date": "2026-12-07",
     "web_url": "https://nyti.ms/4CN0oZe",
-    "headline": {"main": "NASA’s Roman Telescope Delivers Its Jaw-Dropping First Images"},
+    "headline": {
+      "main": "NASA’s Roman Telescope Delivers Its Jaw-Dropping First Images"
+    },
     "caption": "First images from NASA’s Nancy Grace Roman Space Telescope",
     "aliases": "Roman Space Telescope WFIRST NASA Roman first light photo photography",
     "source": "https://www.nasa.gov/news-release/nasa-releases-first-images-from-nancy-grace-roman-space-telescope/",
-    "credit": "NASA, Caltech/IPAC, STScI"
+    "credit": "NASA, Caltech/IPAC, STScI",
+    "image_label": "NASA release collage",
+    "source_label": "See NASA’s first images"
+  },
+  {
+    "print_date": "2013-03-22",
+    "print_section": "A",
+    "print_page": "1",
+    "pub_date": "2013-03-21",
+    "web_url": "https://www.nytimes.com/2013/03/22/science/space/planck-satellite-shows-image-of-infant-universe.html",
+    "headline": {
+      "main": "Universe as an Infant: Fatter Than Expected and Kind of Lumpy"
+    },
+    "caption": "A Heat Map of the Universe",
+    "aliases": "Planck satellite heat map of the universe ESA cosmic microwave background CMB Big Bang infant universe cosmology temperature map",
+    "source": "https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_reveals_an_almost_perfect_Universe",
+    "credit": "ESA and the Planck Collaboration",
+    "image_label": "Planck temperature map",
+    "source_label": "Explore ESA’s Planck map",
+    "article_page": "A10"
   }
 ]

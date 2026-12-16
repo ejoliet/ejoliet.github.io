@@ -71,11 +71,16 @@ def from_document(doc):
 
 def add_photos(picks,issues):
     """Apply reader-supplied print dates without moving the Archive API cursor."""
-    for photo in json.loads(PHOTOS.read_text()):
+    photos=json.loads(PHOTOS.read_text())
+    photos_order=[p['print_date'] for p in photos]
+    for photo in photos:
         day,ref=from_document(photo)
         ref[0]=photo['caption']
         ref[5]=photo['headline']['main']+' • '+photo['aliases']
-        ref[6].update(source=photo['source'],credit=photo['credit'])
+        ref[6].update(source=photo['source'],credit=photo['credit'],
+                      imageLabel=photo['image_label'],sourceLabel=photo['source_label'])
+        if photo.get('article_page'):
+            ref[6]['articlePage']=photo['article_page']
         for date in {day,photo['pub_date']}:
             if date in issues:
                 issues[date]=[r for r in issues[date] if r[1]!=ref[1] and photo['headline']['main'] not in (r[0], *(r[5].split(' • ') if len(r)>5 else []))]
@@ -83,7 +88,37 @@ def add_photos(picks,issues):
                     del issues[date]
         issues.setdefault(day,[]).insert(0,ref)
         if day not in picks:
-            picks.insert(0,day)
+            picks.insert(photos_order.index(day),day)
+
+    # Only reviewed matches go live. Keep all existing stories for each date.
+    scans=json.loads(PHOTOS.with_name('scan-index.json').read_text())
+    for day,entry in scans.items():
+        dt.date.fromisoformat(day)
+        if 'revision' in entry and not re.fullmatch('[0-9a-f]{40}',entry['revision']):
+            raise ValueError('Invalid scan revision on '+day)
+        path='issue/todayspaper/'+day.replace('-','/')+'/todays-new-york-times'
+        details=dict(published='',scan=entry.get('revision',True),kind=entry['kind'])
+        aliases=entry['aliases']
+        article=entry.get('article')
+        if article:
+            # Move the linked story off its web date and onto printed A1.
+            published=article[:10].replace('/','-')
+            details.update(published=published,article=True)
+            for old_date in {published,day}:
+                old=issues.get(old_date,[])
+                for row in old:
+                    if row[1]==article and row[0]!=entry['title']:
+                        aliases+=' • '+row[0]
+                    elif row[1]==article and len(row)>5:
+                        aliases=row[5]
+                if old:
+                    issues[old_date]=[row for row in old if row[1]!=article]
+                    if not issues[old_date]:
+                        del issues[old_date]
+        ref=[entry['title'],article or path,'A',entry['topic'],entry['image'],aliases,details]
+        rows=issues.get(day,[])
+        issues[day]=[ref]+[r for r in rows if r[1]!=path]
+
 
 def month_records(year,month,api_key):
     url = f'https://api.nytimes.com/svc/archive/v1/{year}/{month}.json?'+urlencode({'api-key':api_key})
@@ -103,4 +138,6 @@ missions = re.compile(r"\b(?:astronauts?|apollo|skylab|nasa|missions?|spacecraft
 def in_topic(topic,a):
     if not topic:return True
     if len(a)<4:return False
+    if topic=='Page-one photos':
+        return len(a)>6 and isinstance(a[6],dict) and (a[6].get('kind')=='Photo' or 'source' in a[6])
     return a[3]==topic or (topic=='Space exploration' and missions.search(a[0]+' '+a[5]))

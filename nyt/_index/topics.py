@@ -4,6 +4,8 @@ def is_roman(text):
  return bool(re.search(r"\b(?:nancy grace roman(?: space)? telescope|roman (?:space )?telescope|wfirst|wide[- ]field infrared survey telescope|nasa(?:[’']s)? roman\b(?! (?:empire|catholic))|roman[’']s first (?:images|pictures|photos))\b",text,re.I))
 
 def match(text):
+ if re.search(r'\b(?:heat map of (?:the )?(?:universe|cosmos)|planck (?:satellite|telescope|mission|map)|cosmic microwave background)\b', text, re.I):
+  return 'Deep space','planck'
  if is_roman(text):return 'Telescopes','roman'
  t=text.lower()
  def has(p): return re.search(r'\b(?:'+p+r')\b',t)
