@@ -1,0 +1,3 @@
+sweep,start_lag_s,midpoint_lag_s,within_100mas,within_50mas,clean_both_100mas,median_sep_mas,shifted_min,shifted_median,shifted_max
+1,28573.344,28570.182,108015,99617,57728,16.744,2904,2995.0,3043
+2,26469.845,26466.6825,120461,112305,73321,15.816,3169,3231.0,3352

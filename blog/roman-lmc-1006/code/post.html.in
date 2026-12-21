@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When a longer wait gives a better Roman color · PID 1006</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#182e3b;font:clamp(18px,2.25vw,21px)/1.58 Georgia,serif}
+article{width:min(715px,90vw);margin:0 auto;padding:42px 0 70px}
+header,table,section,footer,h2,p:has(em:only-child){font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;font-size:12px;color:#00677b;letter-spacing:.095em;font-weight:700;text-transform:uppercase;gap:14px}
+header{padding-bottom:15px;border-bottom:2px solid}
+footer{margin-top:44px;border-top:1px solid #a5b6b7;padding-top:18px}
+h1{margin:34px 0 26px;font-size:clamp(41px,6.6vw,69px);line-height:1.02;font-weight:500;letter-spacing:-.04em}
+h1+p{font-size:1.16em;color:#00677b;font-style:italic}
+h2{font-size:1.2em;line-height:1.25;margin:1.8em 0 .6em;letter-spacing:-.03em}
+p{margin:.9em 0}a{color:#00677b;text-underline-offset:3px}img{width:100%;display:block}
+p:has(img){width:min(96vw,915px);position:relative;left:50%;transform:translateX(-50%);margin:2em 0 .6em}
+p:has(em:only-child){font-size:15px;color:#415e6b}
+table{width:100%;border-collapse:collapse;margin:1.6em 0;font-size:clamp(12px,2vw,16px);font-variant-numeric:tabular-nums}
+th,td{padding:10px 3px;border-bottom:1px solid #b8c8cc}th{color:#00677b;text-align:left}
+section{background:#eef3f1;padding:clamp(16px,4vw,32px);font-size:16px;margin:36px 0;border-top:3px solid #00677b}
+section h2{margin:0}section p{font-size:14px;color:#415e6b}
+label,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;font-weight:600}
+input{width:100%;margin:0;accent-color:#00677b;min-height:35px;cursor:pointer}
+output,.row{font-variant-numeric:tabular-nums}
+button{font:inherit;font-size:14px;color:#005d70;background:white;border:1px solid #79999f;padding:7px 10px;cursor:pointer;border-radius:4px}
+button:hover{background:#dae8e9}.buttons{display:flex;gap:6px;flex-wrap:wrap}
+.track{height:13px;background:#d0dfdf;margin-top:6px}.track div{height:100%;background:currentColor}
+#one{color:#006b85}#two{color:#ad3b18}
+article>h2:last-of-type~p{font:16px/1.55 system-ui;color:#415e6b}
+@media(max-width:540px){header,footer{font-size:10px}article{padding-top:22px}section{font-size:15px}th,td{max-width:28vw}}
+@media print{article{width:100%;padding:0}body{font-size:12pt}p:has(img){width:100%}section,table{break-inside:avoid}.buttons,input{display:none}}
+</style>
+<article>
+<header><span>Roman &nbsp; / &nbsp; Field notes</span><span>PID 1006</span></header>
+@@INTRO@@
+<section aria-label="Model calculator">
+<h2>Try another period</h2>
+<p>Each bar shows the median of the maximum possible offsets for one pass. The full width corresponds to the chosen peak-to-peak amplitude.</p>
+<label for="period">Period <output id="hours"></output></label>
+<input type="range" id="period" min=".5" max="24" value="2" step=".01">
+<div class="buttons"><button data-h="1.9">1.9 h</button><button data-h="2">2 h</button><button data-h="2.1">2.1 h</button><button data-h="8">8 h</button><button data-h="24">24 h</button></div>
+<label for="amp">F146 amplitude <output id="mag"></output></label>
+<input type="range" id="amp" min=".01" max="1" value=".2" step=".01">
+<div aria-live="polite">
+<div id="one"><div class="row">Pass 1 · 49 pairs <output id="bound1"></output></div><div class="track"><div></div></div></div>
+<div id="two"><div class="row">Pass 2 · 44 pairs <output id="bound2"></output></div><div class="track"><div></div></div></div>
+</div>
+<noscript>Enable JavaScript to adjust the period. The static plot above shows the default example.</noscript>
+</section>
+@@END@@
+<footer><span>Commissioning data</span><span>19 December 2026</span></footer>
+</article>
+<script>
+const lags=@@LAGS@@;
+const get=id=>document.getElementById(id);
+function recalc(){
+  const p=Number(get('period').value), a=Number(get('amp').value);
+  get('hours').value=p.toFixed(2)+' h';
+  get('mag').value=a.toFixed(2)+' mag';
+  lags.forEach((pass,i)=>{
+    const xs=pass.map(dt=>Math.abs(Math.sin(Math.PI*dt/p))).sort((x,y)=>x-y);
+    const n=xs.length, median=(xs[Math.floor(n/2)]+xs[Math.floor((n-1)/2)])/2;
+    get('bound'+(i+1)).value=(a*median).toFixed(3)+' mag';
+    document.querySelectorAll('.track div')[i].style.width=(100*median)+'%';
+  });
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',recalc));
+document.querySelectorAll('button').forEach(el=>el.onclick=()=>{get('period').value=el.dataset.h;recalc()});
+recalc();
+</script>
+</html>
