@@ -1,0 +1,10 @@
+{
+  "project_s": 2.5700440930000923,
+  "sample_bytes": 12020802,
+  "iceberg_s": 2.2648514020000903,
+  "snapshot": 5263519447263165472,
+  "iceberg_metadata_bytes": 30295,
+  "hats_s": 86.29822748100003,
+  "hats_bytes": 10472301,
+  "partitions": 19
+}

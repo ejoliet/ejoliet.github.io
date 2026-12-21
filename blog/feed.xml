@@ -6,7 +6,17 @@
     <description>Field notes on datasets, tools and things measured rather than assumed.</description>
     <language>en</language>
     <atom:link href="https://ejoliet.github.io/blog/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sun, 20 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Can a browser check half a million Roman detections?</title>
+      <link>https://ejoliet.github.io/blog/roman-catalog-benchmark/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/roman-catalog-benchmark/</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Roman</category>
+      <category>Datasets</category>
+      <category>Field notes</category>
+      <description>DuckDB-Wasm returned the same 74,587 detections and flag decisions as four local workflows. Its median warm query took 1.62 seconds in Chromium.</description>
+    </item>
     <item>
       <title>When a longer wait gives a better Roman color</title>
       <link>https://ejoliet.github.io/blog/roman-lmc-1006/</link>

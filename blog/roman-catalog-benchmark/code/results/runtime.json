@@ -1,0 +1,41 @@
+{
+  "python": {
+    "setup_s": 0.00041639400001258764
+  },
+  "duckdb": {
+    "duckdb": "2.0.1",
+    "setup_s": 0.36202502699995875
+  },
+  "lsdb": {
+    "setup_s": 13.388031566999985
+  },
+  "wasm": {
+    "chromium": "158.0.8127.0",
+    "duckdb": "v1.4.3",
+    "threads": "1",
+    "setup_s": 20.699147228000015
+  },
+  "iceberg": {
+    "snapshot": 5263519447263165472,
+    "setup_s": 3.3048970799999324
+  },
+  "python_version": "3.12.16",
+  "system": "Linux",
+  "arch": "x86_64",
+  "visible_cpu": 9,
+  "ram_gib": 9.73,
+  "packages": {
+    "pyarrow": "27.0.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "duckdb": "2.0.1",
+    "lsdb": "0.12.0",
+    "hats": "0.12.0",
+    "dask": "2026.11.0",
+    "pyiceberg": "0.12.0",
+    "astropy": "8.0.3",
+    "psutil": "7.2.2",
+    "playwright": "1.66.1",
+    "matplotlib": "3.11.2"
+  }
+}
