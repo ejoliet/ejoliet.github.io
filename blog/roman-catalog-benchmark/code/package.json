@@ -1,0 +1,1 @@
+{"name":"roman-catalog-benchmark","private":true,"dependencies":{"@duckdb/duckdb-wasm":"1.32.0","apache-arrow":"17.0.0","esbuild":"0.28.2"}}

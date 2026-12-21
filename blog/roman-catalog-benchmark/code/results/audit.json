@@ -1,0 +1,33 @@
+{
+  "input_files": 4,
+  "total_bytes": 260098963,
+  "total_rows": 573754,
+  "retained_bytes_pct": 4.6216262692289165,
+  "projected_columns": 8,
+  "size_ratio": 21.637405141520507,
+  "measured_trials": 55,
+  "timing_runs": 5,
+  "cone_centers_deg": [
+    [
+      80.38,
+      -69.38
+    ],
+    [
+      80.15,
+      -69.11
+    ]
+  ],
+  "90": {
+    "selected": 74587,
+    "zero_flags": 48842,
+    "flagged": 25745,
+    "pct_zero": 65.48326115811066
+  },
+  "45": {
+    "selected": 18526,
+    "zero_flags": 12107,
+    "flagged": 6419,
+    "pct_zero": 65.35139803519378
+  },
+  "delta_pp": -0.13186312291688296
+}
