@@ -1,0 +1,45 @@
+{
+  "repositories": 1000,
+  "workflows": 7609,
+  "distinct_bodies": 7571,
+  "github_stars_min": 18016,
+  "raw": {
+    "parse-error": 66,
+    "parsed": 7542,
+    "unknown": 1
+  },
+  "final": {
+    "parse-error": 3,
+    "parsed": 7605,
+    "unknown": 1
+  },
+  "matched_files": 7605,
+  "candidates": 25,
+  "confirmed_digests": 25,
+  "current": {
+    "no longer matched": 7,
+    "same pattern": 17,
+    "unavailable": 1
+  },
+  "current_contents": {
+    "changed": 20,
+    "identical": 4,
+    "unavailable": 1
+  },
+  "pages": {
+    "sites": 133,
+    "repositories": 109,
+    "policies": {
+      "parallel": 23,
+      "unmodeled": 110
+    }
+  },
+  "dependent": {
+    "sites": 28,
+    "repositories": 17,
+    "policies": {
+      "single": 2,
+      "unmodeled": 26
+    }
+  }
+}

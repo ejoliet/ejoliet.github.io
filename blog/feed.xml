@@ -6,7 +6,16 @@
     <description>Field notes on datasets, tools and things measured rather than assumed.</description>
     <language>en</language>
     <atom:link href="https://ejoliet.github.io/blog/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sun, 20 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>How an older build can cancel a newer deployment in GitHub Actions</title>
+      <link>https://ejoliet.github.io/blog/racecheck/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/racecheck/</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Field notes</category>
+      <category>Datasets</category>
+      <description>I simulated three pushes to the same branch, A, B and C. A deployed, B deployed, and C&#x27;s deploy job never ran. I built RaceCheck in Blood and ran it over 7,609 workflow files from 1,000 open-source repositories.</description>
+    </item>
     <item>
       <title>When a longer wait gives a better Roman color</title>
       <link>https://ejoliet.github.io/blog/roman-lmc-1006/</link>
