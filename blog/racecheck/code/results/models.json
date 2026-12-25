@@ -1,0 +1,67 @@
+[
+  {
+    "policy": "parallel",
+    "verdict": "counterexample",
+    "trace": [
+      "ready A",
+      "finish A",
+      "ready B",
+      "ready C",
+      "finish C",
+      "finish B"
+    ],
+    "schedules": 90,
+    "stale": 60,
+    "canceled_newest": 0
+  },
+  {
+    "policy": "single",
+    "verdict": "counterexample",
+    "trace": [
+      "ready A",
+      "ready C",
+      "ready B",
+      "finish A",
+      "finish B"
+    ],
+    "schedules": 30,
+    "stale": 20,
+    "canceled_newest": 2
+  },
+  {
+    "policy": "max",
+    "verdict": "counterexample",
+    "trace": [
+      "ready A",
+      "finish A",
+      "ready C",
+      "ready B",
+      "finish C",
+      "finish B"
+    ],
+    "schedules": 30,
+    "stale": 20,
+    "canceled_newest": 0
+  },
+  {
+    "policy": "cancel",
+    "verdict": "counterexample",
+    "trace": [
+      "ready A",
+      "ready C",
+      "ready B",
+      "finish B"
+    ],
+    "schedules": 24,
+    "stale": 16,
+    "canceled_newest": 8
+  },
+  {
+    "policy": "guarded-max",
+    "verdict": "proved-in-model",
+    "trace": [],
+    "schedules": 30,
+    "stale": 0,
+    "canceled_newest": 0
+  }
+]
