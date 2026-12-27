@@ -1,0 +1,18 @@
+{
+  "normal": {
+    "events": [
+      "publish A",
+      "publish C",
+      "publish B"
+    ],
+    "final": "B"
+  },
+  "guarded": {
+    "events": [
+      "publish A",
+      "publish C",
+      "skip B (already C)"
+    ],
+    "final": "C"
+  }
+}

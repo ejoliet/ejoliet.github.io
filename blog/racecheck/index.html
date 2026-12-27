@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an older build can cancel a newer deployment in GitHub Actions</title>
+<meta name="description" content="I simulated three pushes to the same branch, A, B and C. A deployed, B deployed, and C&#x27;s deploy job never ran. I built RaceCheck in Blood and ran it over 7,609 workflow files from 1,000 open-source repositories.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/racecheck/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How an older build can cancel a newer deployment in GitHub Actions">
+<meta property="og:description" content="I simulated three pushes to the same branch, A, B and C. A deployed, B deployed, and C&#x27;s deploy job never ran. I built RaceCheck in Blood and ran it over 7,609 workflow files from 1,000 open-source repositories.">
+<meta property="og:url" content="https://ejoliet.github.io/blog/racecheck/">
+<link rel="alternate" type="application/rss+xml" title="Emmanuel Joliet — Blog" href="../feed.xml">
+<style>
+:root{--ink:#18252e;--muted:#52636e;--line:#d6dedc;--accent:#006559;--paper:#fffeFA;--wash:#f1f4ef;--sans:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{color:var(--ink);background:var(--paper);font:20px/1.6 Georgia,'Times New Roman',serif;margin:0}
+main{max-width:740px;width:calc(100% - 40px);margin:0 auto;padding:38px 0 68px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font:14px var(--sans);color:var(--muted);border-top:2px solid var(--ink);padding:15px 0}
+header b{color:var(--ink);letter-spacing:-.015em}
+h1{font:700 clamp(37px,5.5vw,60px)/1.07 Georgia,serif;letter-spacing:-.043em;margin:28px 0 14px;text-wrap:balance}
+.meta{font:14px/1.55 var(--sans);color:var(--muted);margin:20px 0 36px}
+h2{margin:1.8em 0 .5em;line-height:1.14;font-size:1.55em;letter-spacing:-.027em;text-wrap:balance}
+a{color:var(--accent);text-underline-offset:.15em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+p{margin:0 0 1.1em}
+code{font: .82em/1.5 var(--mono);background:#e9efea;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre{padding:18px 22px;background:#172b32;color:#edfaf3;border-radius:5px;overflow:auto;line-height:1.4;margin:24px 0}
+pre code{font-size:15px;white-space:pre;background:none;padding:0}
+.tablewrap{overflow-x:auto;margin:24px 0 22px}
+table{font:15px/1.45 var(--sans);width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:11px 9px;border-bottom:1px solid var(--line)}
+th{border-top:1px solid var(--ink);color:var(--muted);font-size:13px}
+td:first-child,th:first-child{padding-left:1px}
+tr:last-child td{border-bottom-color:var(--ink)}
+#lab{margin:1.8em 0;padding:25px;background:#eef4ef;border:1px solid #c7d8d0;border-radius:8px;font:16px/1.5 var(--sans)}
+.eyebrow{font:700 12px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.intro{margin:.5em 0 1em}
+button,input,summary{cursor:pointer}
+button{border:1px solid #b3c7bf;color:var(--ink);background:var(--paper);border-radius:5px;padding:9px 14px;font:600 14px var(--sans)}
+button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.switch,.controls{display:flex;align-items:center;gap:7px}
+.switch button{flex:1;min-height:42px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 12px;padding:14px 0;border-block:1px solid #bfcec5}
+.board div{text-align:center}
+.board div+div{border-left:1px solid #bfcec5}
+.board b{display:block;font:600 32px/1.35 var(--mono);margin-top:4px}
+.board span,.muted{font:14px/1.5 var(--sans);color:var(--muted)}
+#published{color:var(--accent)}
+#message{min-height:3.35em;font-weight:520}
+input{width:100%;min-width:50px;accent-color:var(--accent)}
+.controls button{font-size:19px;min-width:44px}
+output{white-space:nowrap;font:14px var(--mono);margin-left:5px}
+aside{font:15px/1.5 var(--sans);margin:60px 0 45px;border-top:2px solid var(--ink);padding-top:24px}
+aside h2{margin:.5em 0}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{display:grid;grid-template-columns:4em 1fr auto;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary span{font:12px var(--mono);color:var(--accent)}
+summary b{overflow-wrap:anywhere}
+summary b:before{content:'＋ ';color:var(--accent)}
+details[open] b:before{content:'− '}
+summary small{color:var(--muted);font-size:13px}
+details p{margin:13px 0 0}
+@media(max-width:560px){main{padding-top:15px;width:calc(100% - 32px)}body{font-size:18px}th,td{padding:9px 4px;font-size:13px}th{font-size:12px}#lab{padding:15px}.switch button{padding:6px 4px;font-size:12px}.board span{font-size:12px}summary{grid-template-columns:3em 1fr;gap:4px 8px}summary small{grid-column:2}pre{padding:13px}pre code{font-size:13px}.meta{margin-bottom:25px}#message{min-height:4.6em}}
+@media print{#lab,header,footer{display:none}body{font-size:12pt}main{max-width:100%;padding:0}pre{color:var(--ink);white-space:pre-wrap}pre code{white-space:pre-wrap}h2{break-after:avoid}table,details{break-inside:avoid}}
+</style></head>
+<body><main>
+<header><a href="../">← Emmanuel Joliet’s blog</a><a href="#evidence">Review the 25 matches ↓</a></header>
+<h1>How an older build can cancel a newer deployment in GitHub Actions</h1>
+<div class="meta">December 25, 2026 &nbsp; · &nbsp; <a href="#lab">Try the simulator</a> &nbsp; · &nbsp; <a href="code/README.md">Reproduce</a></div>
+<article><p>I simulated three pushes to the same branch, A, B and C. A deployed, B deployed, and C's deploy job never ran. The deploy job had <code>cancel-in-progress: false</code>.</p>
+<p>That setting protects the running job. In the default queue, another job can still replace the one waiting behind it.</p>
+<p>I wanted to know if an <strong>older</strong> build could be the one to cancel the <strong>newest</strong>. I built <a href="https://github.com/ejoliet/racecheck">RaceCheck</a> in <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.23">Blood</a> and ran it over 7,609 workflow files from 1,000 open-source repositories.</p>
+<p>Two projects, Elixir and Rancher, had the queue configuration I was looking for. I could reproduce the ordering problem locally. I didn't examine either project's deployment history.</p>
+<h2>The five events that convinced me</h2>
+<p>Suppose I push commits A, B and C, in that order. All three builds start. Only the deploy job has a concurrency group. It waits for its build to finish.</p>
+<pre><code class="language-yaml">needs: build
+concurrency:
+  group: docs
+  cancel-in-progress: false
+</code></pre>
+<p>Here's the shortest failing sequence Blood gave me for that model.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Running</th>
+<th>Waiting</th>
+<th>Published</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A finishes building</td>
+<td>A</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>C finishes building</td>
+<td>A</td>
+<td>C</td>
+<td>—</td>
+</tr>
+<tr>
+<td>B finishes building</td>
+<td>A</td>
+<td>B</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A finishes deploying</td>
+<td>B</td>
+<td>—</td>
+<td>A</td>
+</tr>
+<tr>
+<td>B finishes deploying</td>
+<td>—</td>
+<td>—</td>
+<td>B</td>
+</tr>
+</tbody>
+</table></div>
+<p>Go back to the third row. B is older than C, but B arrived at the queue later. C never gets to run.</p>
+<section id="lab" aria-label="Deployment queue replay">
+<div class="eyebrow">Try the same three builds</div>
+<p class="intro">The pushes arrive A, B, C. The builds finish A, C, B.</p>
+<div class="switch" role="group" aria-label="Queue policy">
+<button data-policy="single" aria-pressed="true">One waiting</button>
+<button data-policy="max" aria-pressed="false">Longer queue</button>
+<button data-policy="guarded-max" aria-pressed="false">Queue + guard</button>
+</div>
+<div class="board" aria-live="polite">
+<div><span>Running</span><b id="running">A</b></div>
+<div><span>Waiting</span><b id="waiting">B</b></div>
+<div><span>Published</span><b id="published">—</b></div>
+</div>
+<div id="message" aria-live="polite">B replaces C in the only waiting slot. C is canceled.</div>
+<div class="controls"><button id="back" aria-label="Previous event">←</button><input aria-label="Event number" type="range" min="0" max="5" value="3" id="seek"><button id="next" aria-label="Next event">→</button><output id="count">3 / 5</output></div>
+</section>
+
+
+<p>The <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency">GitHub documentation</a> explains why. Jobs are ordered by when they start waiting for the concurrency group. The order I pushed the commits doesn't decide who gets there first.</p>
+<h2>What happens if I make the queue longer?</h2>
+<p>I tried <code>queue: max</code> with the same build order. Now C gets its turn. The publication order is A, C, B. I still end up with B.</p>
+<p>I wanted to see this happen in Git. I created a temporary bare Git repository, disabled non-fast-forward updates and had three publishers write a one-line <code>index.html</code>. Each publisher cloned the publishing branch <strong>after</strong> its build was ready.</p>
+<pre><code class="language-text">publish A
+publish C
+publish B
+final file: B
+</code></pre>
+<p>Git accepted all three pushes. The last commit on the publishing branch was a perfectly good descendant of the previous one. Its contents came from an older build.</p>
+<p>In a second run I skipped B when the publishing branch already contained C. The file stayed at C. This was a controlled local Git experiment with one writer at a time. I didn't run a third-party action or deploy to GitHub Pages.</p>
+<h2>Why I used Blood</h2>
+<p>I was curious about the <a href="https://github.com/anomalyco/blood/tree/v0.0.23/pkg/verify">model checker that ships with Blood</a>. I gave it a small state containing the builds still in progress, the active and waiting jobs, and the revision currently published. At each step it could finish any remaining build or complete an active publication.</p>
+<p>This is the interesting bit of the actual checker. I used 1, 2 and 4 as bit flags for A, B and C.</p>
+<pre><code class="language-blood">if terminal(s) &amp;&amp; s.live != 4 {
+    broken.push(verify.FailureId.invariant(&quot;final&quot;, .Custom(&quot;newest build is absent&quot;)))
+}
+</code></pre>
+<p>Blood's <code>verify</code> library found the shortest traces. I wrote a separate walk to count complete histories, because two different histories can reach the same state. Then I checked the numbers and replayed the witnesses in Python by permuting the six possible events and throwing out illegal orders.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Publishing rule</th>
+<th style="text-align: right;">Histories</th>
+<th style="text-align: right;">End on A or B</th>
+<th style="text-align: right;">C canceled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parallel writers</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>One pending job</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Longer queue</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Cancel running job immediately</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>Longer queue and an atomic freshness check</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Why did both queues produce 20 stale outcomes? In this model, every order of build completion has a corresponding order with the revision labels swapped. With no preference for the newest revision, any of the three can be last.</p>
+<p><strong>20 out of 30 isn't a failure rate.</strong> The model knows nothing about build durations. It starts after all three pushes, assumes the jobs succeed unless canceled, and treats publication as a single write. The cancellation experiment assumes a canceled job has made no external change. The last row assumes a single target that can atomically reject older revisions, and that C gets to run.</p>
+<h2>Finding those jobs on GitHub</h2>
+<p>I looked for two different things. First, a job that waited on another job and had its own concurrency group. Then, as a separate experiment, direct uses of three common Pages publishing actions.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>What I looked for</th>
+<th style="text-align: right;">Occurrences</th>
+<th style="text-align: right;">Repositories</th>
+<th style="text-align: right;">Matched the model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jobs with both <code>needs</code> and <code>concurrency</code></td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Steps invoking a recognized Pages action</td>
+<td style="text-align: right;">133</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">23</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first pass actually missed both queue examples. I found them while reviewing jobs the scanner had set aside.</p>
+<p><a href="https://github.com/elixir-lang/elixir/blob/445895c98ab7b0f6b4f6a693eb865ef0b4281e9d/.github/workflows/release.yml#L316-L321">Elixir's release workflow</a> waits for a build and a signing job, then uses a fixed group for the upload. My first pass missed the explicit <code>main</code> entry because the same branch list also contained a wildcard. A positive wildcard doesn't invalidate an explicit match.</p>
+<p><a href="https://github.com/rancher/rancher/blob/807ec3653d9208455d504ca9bf2420f2c32a3409/.github/workflows/push.yml#L76-L86">Rancher's chart job</a> waits for its image job. Its group includes the repository and ref name. Both stay constant across three pushes to the same branch. I added support for those expressions and reran the scan.</p>
+<p>In both cases, the question is whether the newest job can lose its waiting slot <strong>if all three runs reach that job in the modeled order</strong>. I don't know how often that happens, whether every build needs to be published or what additional controls the release environment applies.</p>
+<p>The 23 Pages matches are weaker evidence. I looked for <code>actions/deploy-pages</code>, <code>peaceiris/actions-gh-pages</code> and <code>JamesIves/github-pages-deploy-action</code>. Each of the 23 workflows had a qualifying push trigger and no explicit workflow or publishing job concurrency group. That makes parallel publication worth checking. The publishing service might reject an old request. A checkout might even use the latest branch contents. The <a href="https://github.com/zloirock/core-js/blob/847bc3c63a616f89712bcb031f96466ab56fdc5e/.github/workflows/build-and-deploy-pages.yml">core-js workflow</a> assembles artifacts from several branches, so the idea of a single revision representing the finished site breaks down.</p>
+<p>I reviewed all 25 candidates and fetched each workflow at its recorded GitHub commit. All 25 matched the archive byte for byte. On December 25 I checked those same paths on GitHub's default branches, keeping the original branch filter and job name. Seventeen still matched, including both queue examples. Seven no longer matched and one path returned a 404. A changed match can mean a job moved or was renamed.</p>
+<h2>How I picked the 1,000</h2>
+<p>I used Guillaume Cardoen's <a href="https://doi.org/10.5281/zenodo.20340547">GitHub Actions workflow histories</a>, collected on March 26, 2026. I kept the latest recorded change for each workflow path, accounting for deletions and renames. That's a reconstruction from history. A merge can make it differ from a checkout of the default branch.</p>
+<p>I joined those records to a December 25 GitHub search by repository name, screened for recognized open-source licenses and ranked the matches by their March star counts. Every selected repository had at least 18,016 stars in the December search. The sample favors long-lived projects that use Actions and kept the same name. It isn't a ranking of all GitHub repositories.</p>
+<p>Blood parsed 7,542 files directly. PyYAML rewrote another 63 into a form Blood could read. Blood and a separate Python checker agreed on the fields I checked across all 7,605 usable files. For those 63 rewrites, they shared a parser at the first step. The remaining four were three parse failures and one commented-out file. All 25 candidates came from the direct Blood pass.</p>
+<p>I excluded workflow-level concurrency, unresolved group expressions, conditional publishing steps and other cases I couldn't model. RaceCheck doesn't follow arbitrary shell scripts or reusable workflows. An empty result tells you only what this version looked for.</p>
+<h2>Try it</h2>
+<p>For the smallest version of the experiment, <a href="code/README.md">run the offline check</a> with Python and Git. It enumerates the schedules and replays the stale publication without installing Blood or fetching a dataset.</p>
+<p>For the full scan, I pinned the <a href="https://github.com/ejoliet/racecheck/tree/43b933bafb038e50c8438107ee9660e375d8c18e">RaceCheck source and results</a> to the version used here. With Blood 0.0.23, Clang 16 or later, Python 3.12, Git and Make installed, run the small experiment first.</p>
+<pre><code class="language-sh">git clone https://github.com/ejoliet/racecheck.git
+cd racecheck
+git checkout --detach 43b933bafb038e50c8438107ee9660e375d8c18e
+make verify
+./racecheck --models
+./racecheck --branch main tests/publish.yml
+</code></pre>
+<p><code>make verify</code> checks the frozen results and replays the local Git experiment. To rerun the archive scan, install <code>uv</code> and run <code>make reproduce</code>. The download is about 1.75 GB. The accompanying package includes the repository list, file hashes, manual review notes and the four exceptions.</p>
+<p>The question I'm going to ask in code review is simple. <strong>If yesterday's build arrives after today's, what stops it from becoming the version people see?</strong></p>
+<p>For a site that should always serve the newest successful release, I'd give each release an ordered revision before the build starts. I'd check that revision at the point of publication, under the same lock as the write or with a conditional update. A deliberate rollback can get its own new release number.</p></article>
+<aside id="evidence"><div class="eyebrow">Evidence</div><h2>25 workflows I checked</h2>
+<p><a href="code/results/RaceCheck-findings.csv" download>Download the review table (CSV)</a> · <a href="code/results/summary.json">Scan totals (JSON)</a></p>
+<p>Each link opens the archived revision on GitHub. The status compares the same job and action at the same path on December 25, keeping the original branch filter. A match describes a configuration. It says nothing about deployment history.</p>
+<details data-kind="Queue"><summary><span>Queue</span><b>elixir-lang/elixir</b><small>Still matched</small></summary>
+        <p>The upload job waits for build and sign and uses builds-hex-pm. Some output names include the ref. The release environment, prerequisite matrices and configuration checks can prevent publication. Only queue replacement is claimed.</p>
+        <p><a href="https://github.com/elixir-lang/elixir/blob/445895c98ab7b0f6b4f6a693eb865ef0b4281e9d/.github/workflows/release.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>upload-builds-hex-pm</code></p></details>
+<details data-kind="Queue"><summary><span>Queue</span><b>rancher/rancher</b><small>Still matched</small></summary>
+        <p>The chart job waits on push-images. Its group depends only on repository and ref name. It disables cancellation of the running job. Only queue replacement is claimed. The downstream publishing action and release naming are outside this model.</p>
+        <p><a href="https://github.com/rancher/rancher/blob/807ec3653d9208455d504ca9bf2420f2c32a3409/.github/workflows/push.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>build-publish-chart</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>apify/crawlee</b><small>No longer matched</small></summary>
+        <p>The master job submits website/build to Pages after a docs build. The build command and later cache invalidation have separate effects.</p>
+        <p><a href="https://github.com/apify/crawlee/blob/364bf03bdfe180661b1ff087d25fb1e27760424e/.github/workflows/docs.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>build</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>badges/shields</b><small>Still matched</small></summary>
+        <p>Master pushes build api-docs and publish to gh-pages. An earlier local setup action and any branch conflict handling remain opaque.</p>
+        <p><a href="https://github.com/badges/shields/blob/a943246c223332f630209b38f5f2f7ec9192ff6d/.github/workflows/deploy-docs.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy-docs</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>chidiwilliams/buzz</b><small>Still matched</small></summary>
+        <p>The main job publishes docs/build with the branch publishing action. The destination uses action defaults.</p>
+        <p><a href="https://github.com/chidiwilliams/buzz/blob/a318c36bb2d26d39742a7cf199bf661aa01e109f/.github/workflows/gh-pages.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>d3/d3</b><small>Still matched</small></summary>
+        <p>The main job uploads a VitePress build from docs/.vitepress/dist and deploys it to Pages. A second checkout supplies additional input. The Pages service decides acceptance.</p>
+        <p><a href="https://github.com/d3/d3/blob/1461bfb6cfa18477acc47e5801e0f33e46f11717/.github/workflows/deploy.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>docker-mailserver/docker-mailserver</b><small>No longer matched</small></summary>
+        <p>Qualifying master pushes publish docs/site to the default edge destination. Tag-specific versioning and follow-up jobs are excluded.</p>
+        <p><a href="https://github.com/docker-mailserver/docker-mailserver/blob/c6079e9469b80539a3ebc463c45770781d85bdd8/.github/workflows/docs-production-deploy.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>fingerprintjs/fingerprintjs</b><small>No longer matched</small></summary>
+        <p>The master job publishes playground/dist to gh-pages with single-commit enabled. Branch history and action conflict handling are not modeled.</p>
+        <p><a href="https://github.com/fingerprintjs/fingerprintjs/blob/139822cd48ce614e78b4e8b8c1c0bb21d6404243/.github/workflows/demo.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>publish</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>git-tips/tips</b><small>Still matched</small></summary>
+        <p>Master pushes build and publish docs/_book using the branch publishing action. The target branch is an action default.</p>
+        <p><a href="https://github.com/git-tips/tips/blob/294040926111e1bcf1243ecb62d5c0539d6bace9/.github/workflows/deploy-docs.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>build-and-deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>golangci/golangci-lint</b><small>No longer matched</small></summary>
+        <p>Main pushes publish docs/public using force_orphan. No claim is made about protected branches or accepted pushes.</p>
+        <p><a href="https://github.com/golangci/golangci-lint/blob/e9b722123bb155c751490bb4c08ba7ddfda33baf/.github/workflows/deploy-documentation.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>doc</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>helix-editor/helix</b><small>No longer matched</small></summary>
+        <p>The unguarded mdBook step publishes to a directory based on the ref basename. Master pushes share that directory. Another publication step is tag-only and was excluded.</p>
+        <p><a href="https://github.com/helix-editor/helix/blob/c7f07363ef949ab99203e6a45cbe72c1e51e7576/.github/workflows/gh-pages.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>khoj-ai/khoj</b><small>Still matched</small></summary>
+        <p>Master pushes build documentation/build and upload it as the Pages artifact. Environment settings and provider behavior are outside the file.</p>
+        <p><a href="https://github.com/khoj-ai/khoj/blob/6459150870bfc7a27663f149a1f2549fa4a4ba62/.github/workflows/github_pages_deploy.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>knadh/listmonk</b><small>Still matched</small></summary>
+        <p>Qualifying master pushes assemble docs/publish and publish to gh-pages. The path filter and generated content matter.</p>
+        <p><a href="https://github.com/knadh/listmonk/blob/a37d41486940723fae278c0ff5f87a350c2e6156/.github/workflows/github-pages.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>mdx-js/mdx</b><small>Still matched</small></summary>
+        <p>Main pushes build public and submit it from the Website environment. Environment rules can delay or block a run.</p>
+        <p><a href="https://github.com/mdx-js/mdx/blob/af23c2d18b58467db567b7afe78d7492bb4ea4bc/.github/workflows/website.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>microsoft/graphrag</b><small>Still matched</small></summary>
+        <p>The main job builds a MkDocs site and publishes site to gh-pages with cleaning enabled. The action may reject a conflicting branch update.</p>
+        <p><a href="https://github.com/microsoft/graphrag/blob/4c8ef97760f0b82da6e019cfb8f8892e9498ea94/.github/workflows/gh-pages.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>build</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>microsoft/wsl</b><small>No longer matched</small></summary>
+        <p>The documentation job builds doc/site and deploys a Pages artifact. Both main and master are listed. The sample tests master only.</p>
+        <p><a href="https://github.com/microsoft/wsl/blob/ab0b076db4ee6d95d439b6ef246a55a42050e366/.github/workflows/documentation.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>DeployDocs</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>mozilla/pdf.js</b><small>No longer matched</small></summary>
+        <p>A build uploads website.tar as github-pages. The deploy job needs that build. No service-side ordering behavior is inferred.</p>
+        <p><a href="https://github.com/mozilla/pdf.js/blob/1120b3d345605e69eae62cfc3cea6281ff011b8b/.github/workflows/publish_website.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>ranaroussi/yfinance</b><small>Still matched</small></summary>
+        <p>Main pushes build Sphinx output and publish it under docs on the documentation branch. Other manual runs and branch protections are outside scope.</p>
+        <p><a href="https://github.com/ranaroussi/yfinance/blob/947cd4420c657c1bdbf9a44b27c8cafbf5295913/.github/workflows/deploy_doc.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>build</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>runacapital/awesome-oss-alternatives</b><small>Still matched</small></summary>
+        <p>Main pushes generate and publish website/build. The destination uses action defaults.</p>
+        <p><a href="https://github.com/runacapital/awesome-oss-alternatives/blob/456f95cff6f38d60a6f6b1571f326b5e9225f084/.github/workflows/deploy.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>rust-lang/rustlings</b><small>Still matched</small></summary>
+        <p>A build uploads website/public. A separate deploy job waits on that build. The path filter includes the literal website and the workflow file. Only qualifying pushes count.</p>
+        <p><a href="https://github.com/rust-lang/rustlings/blob/37cbcd9049627653a46f3a90d0d5dd5468464e1c/.github/workflows/website.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>squidfunk/mkdocs-material</b><small>Still matched</small></summary>
+        <p>Master pushes build site and deploy a Pages artifact. An earlier conditional install and service behavior affect the result.</p>
+        <p><a href="https://github.com/squidfunk/mkdocs-material/blob/e7d898a32470c094f9ffeb807171e74f4aef4288/.github/workflows/documentation.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>documentation</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>tree-sitter/tree-sitter</b><small>Still matched</small></summary>
+        <p>Matching master pushes build docs/book and submit a Pages artifact. Requires qualifying changes under docs.</p>
+        <p><a href="https://github.com/tree-sitter/tree-sitter/blob/5880df47e26a500022b5bbe89832e039ab1d1049/.github/workflows/docs.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy-docs</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>youzan/vant-weapp</b><small>Still matched</small></summary>
+        <p>Matching dev pushes publish site-dist to the vant-weapp subdirectory on gh-pages. The checkout uses the moving dev ref. An earlier run may build later content.</p>
+        <p><a href="https://github.com/youzan/vant-weapp/blob/04c8783b1d9a58a7a27d92bb79e1f161240c98e9/.github/workflows/deploy-site.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>build-and-deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>zloirock/core-js</b><small>Path unavailable</small></summary>
+        <p>The final job combines artifacts from multiple branches and publishes pages. An aggregate of branch inputs need not correspond to one push. Count only the unguarded invocation.</p>
+        <p><a href="https://github.com/zloirock/core-js/blob/847bc3c63a616f89712bcb031f96466ab56fdc5e/.github/workflows/build-and-deploy-pages.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>combine-pages-and-deploy</code></p></details>
+<details data-kind="Pages"><summary><span>Pages</span><b>zxwk1998/vue-admin-better</b><small>Still matched</small></summary>
+        <p>The job builds dist and publishes it to gh-pages on master or main. Only the recorded default branch was modeled.</p>
+        <p><a href="https://github.com/zxwk1998/vue-admin-better/blob/661c2412a63b0c4a83e16dd5ea2429b71d8746e3/.github/workflows/deploy.yml" target="_blank" rel="noopener">Pinned workflow</a> · <code>deploy</code></p></details></aside>
+<footer><a href="../">More field notes</a><a href="../feed.xml">RSS</a><a href="#">Back to the top ↑</a></footer>
+</main>
+<script>
+const frames={"single": [["\u2014", "\u2014", "\u2014", "A, B and C are building. C is the newest commit."], ["A", "\u2014", "\u2014", "A finishes building and takes the deployment slot."], ["A", "C", "\u2014", "C finishes building next and waits for A."], ["A", "B", "\u2014", "B replaces C in the only waiting slot. C is canceled."], ["B", "\u2014", "A", "A publishes. B starts deploying."], ["\u2014", "\u2014", "B", "B publishes. C never ran."]], "max": [["\u2014", "\u2014", "\u2014", "A, B and C are building. C is the newest commit."], ["A", "\u2014", "\u2014", "A finishes building and takes the deployment slot."], ["A", "C", "\u2014", "C finishes building next and waits for A."], ["A", "C, B", "\u2014", "B joins behind C. Both jobs keep their places."], ["C", "B", "A", "A publishes. C starts deploying."], ["B", "\u2014", "C", "C publishes. B starts deploying."], ["\u2014", "\u2014", "B", "B publishes after C. The older revision wins."]], "guarded-max": [["\u2014", "\u2014", "\u2014", "A, B and C are building. C is the newest commit."], ["A", "\u2014", "\u2014", "A finishes building and takes the deployment slot."], ["A", "C", "\u2014", "C finishes building next and waits for A."], ["A", "C, B", "\u2014", "B joins behind C. Both jobs keep their places."], ["C", "B", "A", "A publishes. C starts deploying."], ["B", "\u2014", "C", "C publishes. B starts deploying."], ["\u2014", "\u2014", "C", "The target refuses B. C stays live."]]};
+const el=id=>document.getElementById(id);
+let mode='single',step=3;
+function render(){
+ const seq=frames[mode];step=Math.min(step,seq.length-1);
+ const frame=seq[step];
+ ['running','waiting','published','message'].forEach((id,i)=>el(id).textContent=frame[i]);
+ el('count').textContent=step+' / '+(seq.length-1);
+ el('seek').max=seq.length-1;el('seek').value=step;
+ el('back').disabled=step===0;el('next').disabled=step===seq.length-1;
+ document.querySelectorAll('[data-policy]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.policy===mode));
+}
+document.querySelectorAll('[data-policy]').forEach(b=>b.onclick=()=>{const end=step===frames[mode].length-1;mode=b.dataset.policy;if(end)step=frames[mode].length-1;render()});
+el('back').onclick=()=>{step--;render()};el('next').onclick=()=>{step++;render()};
+el('seek').oninput=e=>{step=Number(e.target.value);render()};render();
+</script></body></html>
