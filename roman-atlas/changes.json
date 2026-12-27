@@ -1,12 +1,17 @@
 {
-  "at": "2026-12-27T01:20:16Z",
-  "completed": "2026-12-27T01:28:42Z",
+  "at": "2026-12-27T18:53:34Z",
+  "completed": "2026-12-27T19:00:49Z",
   "baseline": "2026-12-27T01:05:29Z",
-  "history": [],
+  "history": [
+    {
+      "at": "2026-12-27T18:53:34Z",
+      "id": 1400,
+      "kind": "mast",
+      "before": 67951,
+      "after": 83981
+    }
+  ],
   "issues": {
-    "Archive discovery": [
-      "WFI"
-    ],
     "Segment reports": [
       1020
     ]
