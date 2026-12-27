@@ -1,7 +1,14 @@
 {
-  "at": "2026-12-27T01:05:29Z",
-  "completed": "2026-12-27T01:06:32Z",
+  "at": "2026-12-27T01:20:16Z",
+  "completed": "2026-12-27T01:28:42Z",
   "baseline": "2026-12-27T01:05:29Z",
   "history": [],
-  "issues": {}
+  "issues": {
+    "Archive discovery": [
+      "WFI"
+    ],
+    "Segment reports": [
+      1020
+    ]
+  }
 }
