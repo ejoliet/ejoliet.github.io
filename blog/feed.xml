@@ -6,7 +6,16 @@
     <description>Field notes on datasets, tools and things measured rather than assumed.</description>
     <language>en</language>
     <atom:link href="https://ejoliet.github.io/blog/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Fri, 25 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>I tested 1,000 Python READMEs and installed uv six times</title>
+      <link>https://ejoliet.github.io/blog/readmerace/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/readmerace/</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Field notes</category>
+      <category>Datasets</category>
+      <description>I got 220 successful installs. Six of them had installed the same prerequisite. Then I tried importing Keras.</description>
+    </item>
     <item>
       <title>How an older build can cancel a newer deployment in GitHub Actions</title>
       <link>https://ejoliet.github.io/blog/racecheck/</link>

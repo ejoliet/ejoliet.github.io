@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadmeRace • Python install leaderboard</title>
+<meta name="description" content="Explore 1,000 GitHub READMEs, the Python install commands found in them, cached install times and import probes.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/readmerace/leaderboard.html">
+<style>
+*{box-sizing:border-box}body{--paper:#faf9f4;--ink:#132e34;--teal:#006d62;--rule:#cbd4cf;--muted:#526568;margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:22px 4% 70px}nav,header,.controls,footer,.between,.legend{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}nav,.eyebrow,small,th{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}nav{border-bottom:2px solid;padding:0 0 17px}a{color:var(--teal);text-underline-offset:3px}nav a{text-decoration:none}header{margin:30px 0 20px;align-items:end}h1{font:normal clamp(44px,7vw,80px)/1 Georgia,serif;letter-spacing:-.06em;margin:6px 0 0}h1 i{color:var(--teal)}header p{max-width:400px;color:var(--muted);margin:0}.field{padding:17px 21px;background:#102e35;color:white;border-radius:5px;margin-bottom:30px}.field .between{overflow:hidden}#hover{max-width:68%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.field small{color:#e0ebe7}.field .between{margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(100,1fr);gap:2px}.grid i{height:10px;background:var(--c);cursor:pointer;border-radius:1px}.grid i:hover{outline:2px solid white}.legend{margin-top:15px;justify-content:start;gap:16px}.legend button{color:white;font-size:12px;border:none;background:none;padding:0;min-height:26px}.legend button:before{content:'';display:inline-block;background:var(--c);height:9px;width:9px;margin-right:6px}.legend button:hover{text-decoration:underline}
+h2{font:normal 32px/1.1 Georgia,serif;letter-spacing:-.03em;margin:0}.controls{margin:15px 0 10px;gap:8px}.controls>*{min-width:0}
+input,button,select{font:inherit;color:inherit;background:#fff;border:1px solid #aab8b6;border-radius:5px;min-height:42px;padding:7px 12px}button,select{cursor:pointer}button:hover{border-color:var(--teal)}button:disabled{opacity:.45;cursor:default}input{flex:1;min-width:180px!important}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e48041}#note,#counter,footer,details{font-size:13px;color:var(--muted)}#note{margin:8px 0 18px}table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed}th,td{padding:12px 8px;border-bottom:1px solid var(--rule)}th{background:#ebefe9;color:#465c5d}td{font-size:14px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}th:first-child{width:6%}th:nth-child(2){width:33%}th:nth-child(3){width:18%}th:nth-child(4){width:17%}th:nth-child(5){width:14%}tr.data{cursor:pointer}tr.data:hover,tr.active{background:#eef2ea}.name{min-height:22px;font-weight:620;background:none;border:none;text-align:left;padding:0;color:var(--teal);overflow-wrap:anywhere}.name:hover{text-decoration:underline}.metric{font:14px ui-monospace,monospace}.line{display:block;background:#0c8c79;height:3px;margin-top:5px}.pass{color:#016652}.fail{color:#9a3e1a}.muted{color:var(--muted)}.detail{padding:18px 22px;background:#edf1ed}.detail p{margin:5px 0 10px}.detail code{display:block;background:white;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:10px 0;border-left:3px solid var(--teal)}footer{margin:15px 0 30px}details{border-top:1px solid var(--rule);padding:14px 0}summary{cursor:pointer;color:var(--teal);font-weight:650}#hover{font:12px ui-monospace,monospace;color:#bde7da;overflow-wrap:anywhere}
+@media(max-width:760px){main{padding:16px 4% 44px}.field{padding:14px}.grid{grid-template-columns:repeat(50,1fr)}.grid i{height:6px}.legend{gap:4px 12px}th:nth-child(1),td.rank,th:nth-child(5),td.stars{display:none}th:nth-child(2){width:39%}th:nth-child(3){width:23%}th:nth-child(4){width:20%}th:last-child{width:18%}td,th{padding:10px 4px}th{font-size:9px}td,.metric{font-size:12px}.controls>*{font-size:13px}.controls input{flex-basis:100%}.controls select{flex:1;padding-left:6px}.detail{padding:12px}.between{gap:8px}.field .between{display:block}#hover{max-width:100%;display:block;font-size:11px;height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}h2{font-size:26px}}
+</style></head><body>
+<main><nav><a href="index.html">← Read the field notes</a><span>Python · 27 Dec 2026</span><a href="code/results.json" download>Download JSON ↓</a></nav>
+<header><div><div class="eyebrow">1,000 GitHub repositories</div><h1>Readme<i>Race</i></h1></div><p>How far can one install command get you? Each square represents one repository, ordered by stars. Select a square or open a row to inspect the evidence.</p></header>
+<section class="field"><div class="between"><small>Most stars → fewest</small><span id="hover">Loading results…</span></div><div class="grid" id="grid" aria-hidden="true"></div><div class="legend" id="legend"></div></section>
+<div class="between"><h2>Install leaderboard</h2><span id="counter" aria-live="polite"></span></div>
+<div class="controls"><input id="q" type="search" aria-label="Search all repositories and packages" placeholder="Search all 1,000 repositories"><select id="filter" aria-label="Result filter"><option value="ranked">Ranked installs</option><option value="all">All repositories</option><option value="eligible">Commands found</option><option value="matched">Name matches</option><option value="different">Other package names</option><option value="passed">Import passed</option><option value="failed">Import did not pass</option></select>
+<select id="sort" aria-label="Sort by"><option value="speed">Fastest first</option><option value="slow">Slowest first</option><option value="stars">Most stars</option><option value="name">Name A–Z</option><option value="count">Most distributions</option></select><button id="reset">Reset</button></div>
+<p id="note">Ranked by median time across three offline installs from a shared cache. Only matching package names qualify. The import check runs separately. Small time differences may be noise.</p>
+<table><thead><tr><th>Rank</th><th>Repository</th><th>Install</th><th>Median</th><th>Stars</th><th>Import</th></tr></thead><tbody id="rows"></tbody></table>
+<footer><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></footer>
+<details><summary>How to read the results</summary><p>Each install used uv, Python 3.13.5 and published wheels on Debian 13. The initial run had a 45-second limit. Installed means the requested distributions were present and uv pip check passed. An import only tests whether the matching top-level module loads inside a restricted Linux sandbox. A dash means untested or unranked. The bars show elapsed time relative to the slowest ranked run.</p><p>Some commands only install a prerequisite. Others install the intended project under a different name. The name filter is a conservative heuristic. No supported command means the parser could not select one. No grade is assigned for that outcome. The one installer error was a local wheel filename that slipped through the parser.</p><a href="code/README.md">Methods and reproduction</a></details>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), q=el('q'),filter=el('filter'),sort=el('sort'),size=20;
+let data=[],page=0,openRow='',maxTime=1;
+const labels={installed:'Installed',unsupported:'No command',timeout:'Timed out',unresolved:'No solution',installer:'Installer error',check:'Check failed',environment:'Setup error',transport:'Transfer error'};
+const colors={installed:'#62dec1',unsupported:'#647c83',timeout:'#ffb56b',unresolved:'#fa8173',installer:'#e5bafa',check:'#ffd878',environment:'#ffc9c9',transport:'#c4caf9'};
+const explain={installed:'The requested distributions were present and uv pip check passed.',unsupported:'No supported one-line pip command was found in the extracted blocks.',timeout:'The 45-second budget expired. Network and runner load can affect this result.',unresolved:'The resolver found no compatible solution under the wheels-only policy.',installer:'The installer returned an unclassified error.',check:'The environment did not pass validation.',transport:'A transfer or storage error interrupted installation.',environment:'The runner could not create the environment.'};
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const seconds=x=>x==null?'—':x.toFixed(3)+' s';
+function include(r,k){switch(k){case 'ranked':return !!r.rank;case 'all':return true;case 'eligible':return !!r.command;case 'matched':return r.matched;case 'different':return r.command&&!r.matched;case 'passed':return r.import==='passed';case 'failed':return r.import&&r.import!=='passed';default:return r.status===k}}
+function detail(r){
+const url='https://github.com/'+r.repo+'/blob/'+r.sha+'/'+r.path.split('/').map(encodeURIComponent).join('/');
+return '<tr><td colspan="6" class="detail"><strong>'+esc(r.repo)+'</strong> · '+r.blocks+' blocks · '+r.stars.toLocaleString('en-US')+' stars'+
+(r.command?'<code>'+esc(r.command)+'</code><p>Block '+r.block+' · '+(r.matched?'Package name matches':'Name mismatch. This may be a prerequisite or an alias.')+'</p>':'')+
+'<p>'+esc(explain[r.status])+'</p>'+(r.seconds!=null?'<p>Install attempt '+seconds(r.seconds)+(r.previous?' after a runner retry':'')+(r.count?' · '+r.count+' distributions · '+esc(r.versions.join(', ')):'')+'</p>':'')+
+(r.trials?'<p>Offline trials · '+r.trials.map(seconds).join(' / ')+(r.replay_error?' · Replay interrupted':'')+'</p>':'')+
+(r.module?'<p>Import probe · '+esc(r.module)+' · '+esc(r.import)+'</p>':'')+
+'<a href=' + JSON.stringify(esc(url)) + ' target="_blank" rel="noopener">README at '+esc(r.sha.slice(0,8))+' ↗</a></td></tr>'}
+function render(){
+const term=q.value.trim().toLowerCase(),k=filter.value;
+const list=data.filter(r=>include(r,k)&&[r.repo,r.command||''].join(' ').toLowerCase().includes(term));
+list.sort((a,b)=>{switch(sort.value){case 'stars':return b.stars-a.stars;case 'name':return a.repo.localeCompare(b.repo);case 'count':return (b.count||0)-(a.count||0);case 'slow':return (b.median||0)-(a.median||0);default:return (a.median??Infinity)-(b.median??Infinity)}});
+const n=list.length,from=page*size;
+el('counter').textContent=n.toLocaleString('en-US')+' results';
+el('rows').innerHTML=list.slice(from,from+size).map(r=>{
+const expanded=r.repo===openRow;
+return '<tr class="data '+(expanded?'active':'')+'" data-row="'+r.id+'"><td class="rank muted">'+(r.rank||'—')+'</td><td><button class="name" aria-expanded="'+expanded+'">'+esc(r.repo)+'</button></td><td class="'+(r.status==='installed'?'pass':r.status==='unsupported'?'muted':'fail')+'">'+esc(labels[r.status])+'</td><td class="metric">'+seconds(r.median)+(r.rank?'<span class="line" style="width:'+Math.max(2,r.median/maxTime*100)+'%"></span>':'')+'</td><td class="stars">'+r.stars.toLocaleString('en-US')+'</td><td class="'+(r.import==='passed'?'pass':r.import?'fail':'muted')+'">'+(r.import||'—')+'</td></tr>'+(expanded?detail(r):'')}).join('')||'<tr><td colspan="6">No matching rows. Try another name or reset the filters.</td></tr>';
+el('prev').disabled=!page;el('next').disabled=from+size>=n;el('page').textContent=n?(from+1)+'–'+Math.min(from+size,n)+' of '+n:'0 results'}
+function change(k,term=''){filter.value=k;q.value=term;openRow='';page=0;render()}
+el('rows').onclick=e=>{const tr=e.target.closest('tr.data');if(!tr)return;const id=tr.dataset.row,r=data[id];openRow=openRow===r.repo?'':r.repo;render();document.querySelector('[data-row="'+id+'"] button').focus({preventScroll:true})};
+q.oninput=()=>{if(q.value)filter.value='all';openRow='';page=0;render()};
+filter.onchange=sort.onchange=()=>{page=0;openRow='';render()};
+el('reset').onclick=()=>{sort.value='speed';change('ranked')};
+for(const d of [-1,1])el(d<0?'prev':'next').onclick=()=>{page+=d;openRow='';render();el('counter').scrollIntoView({block:'start'})};
+fetch('code/results.json').then(res=>res.json()).then(rows=>{
+data=rows.sort((a,b)=>b.stars-a.stars);
+const ranked=data.filter(r=>r.median!=null).sort((a,b)=>a.median-b.median);
+ranked.forEach((r,i)=>r.rank=i&&ranked[i-1].median===r.median?ranked[i-1].rank:i+1);
+maxTime=ranked.at(-1)?.median||1;
+data.forEach((r,id)=>{r.id=id;const tile=document.createElement('i');tile.style.setProperty('--c',colors[r.status]);tile.onmouseenter=()=>el('hover').textContent=r.repo+' · '+labels[r.status];tile.onclick=()=>{change('all',r.repo);openRow=r.repo;render();el('counter').scrollIntoView()};el('grid').append(tile)});
+el('grid').onmouseleave=()=>el('hover').textContent='One square per repository';el('grid').onmouseleave();
+for(const k of Object.keys(labels)){const count=data.filter(r=>r.status===k).length;if(!count)continue;const button=document.createElement('button');button.textContent=count+' '+labels[k];button.style.setProperty('--c',colors[k]);button.onclick=()=>change(k);el('legend').append(button);filter.add(new Option(labels[k],k))}
+const start=new URLSearchParams(location.search).get('repo');
+if(start){q.value=start;filter.value='all';openRow=start}render()
+}).catch(()=>el('hover').textContent='Could not load the results. Open this page over HTTPS or a local server.');
+</script></body></html>
