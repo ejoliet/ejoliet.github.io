@@ -36,6 +36,7 @@ jobs:
           echo "$RUNNER_TEMP/atlas/bin" >> "$GITHUB_PATH"
           python -m pip install -r .github/roman-atlas/requirements.txt
           python .github/roman-atlas/test_refresh.py
+          python .github/roman-atlas/check.py
       - name: Refresh program status and archive counts
         run: python .github/roman-atlas/refresh.py
       - name: Check the dashboard and export CSV and notebook

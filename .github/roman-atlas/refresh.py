@@ -6,6 +6,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from threading import local
 from urllib.parse import urljoin
 from xml.etree import ElementTree
 
@@ -23,22 +24,33 @@ def now():
     return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+# Requests are sequential inside a worker. Reuse its connections rather than
+# negotiating hundreds of TLS handshakes with the same program server.
+worker = local()
+
+
 def request(url, payload=None, params=None):
-    for attempt in range(3):
-        time.sleep(0.25 if not attempt else 3**attempt)
+    if not hasattr(worker, "session"):
+        worker.session = requests.Session()
+    program_server = url.startswith(ST)
+    attempts = 2 if program_server else 3
+    for attempt in range(attempts):
+        time.sleep(3**attempt if attempt else (0.55 if program_server else 0.25))
         try:
-            response = requests.request(
+            response = worker.session.request(
                 "POST" if payload else "GET",
                 url,
                 json=payload,
                 params=params,
-                timeout=(12, 95),
+                timeout=(5, 30) if program_server else (10, 90),
                 headers={"User-Agent": "RomanAtlas/1.0 (+https://ejoliet.github.io/roman-atlas/)"},
             )
             response.raise_for_status()
             return response.content
         except requests.RequestException as exc:
-            if attempt == 2 or (exc.response is not None and exc.response.status_code == 404):
+            if attempt == attempts - 1 or (
+                exc.response is not None and exc.response.status_code == 404
+            ):
                 raise
 
 
@@ -377,7 +389,12 @@ def update(data):
     required = {i for i, p in records.items() if p["type"] != "Analysis"} | (records.keys() - known)
     search = required | public | recent | candidates(known)
     print(f"Checking {len(search)} STScI records", flush=True)
-    states = parallel(program, search)
+    states = parallel(program, search, 2)
+    retry = {pid for pid in required if not states[pid]}
+    if retry:
+        print(f"Rechecking {len(retry)} missed program records sequentially", flush=True)
+        time.sleep(15)
+        states.update(parallel(program, retry, 1))
     failed = []
     for pid, state in states.items():
         if not state:
@@ -411,7 +428,11 @@ def update(data):
 
     observing = {i for i, p in records.items() if p["type"] != "Analysis"}
     print(f"Checking {len(observing)} MAST programs", flush=True)
-    counts = parallel(mast_count, [(pid, instrument(records[pid])) for pid in observing], 4)
+    lookups = [(pid, instrument(records[pid])) for pid in observing]
+    counts = parallel(mast_count, lookups, 3)
+    missing = [item for item, count in counts.items() if count is None]
+    if missing:
+        counts.update(parallel(mast_count, missing, 1))
     stale = []
     for (pid, instr), count in counts.items():
         p = records[pid]
@@ -442,7 +463,7 @@ def update(data):
         if records[pid].get("segLink")
         and ("segments" in records[pid] or pid not in known or datetime.now(UTC).weekday() == 0)
     }
-    for pid, rows in parallel(segments, segment_ids).items():
+    for pid, rows in parallel(segments, segment_ids, 2).items():
         if rows is not None and (rows or not records[pid].get("segments")):
             records[pid].update(segments=rows, segmentsAt=at)
         elif "segments" in records[pid]:
