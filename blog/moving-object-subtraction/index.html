@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The star subtraction was eating the moving object · Emmanuel Joliet</title>
+<meta name="description" content="Changing the background estimate took me from 11 to 19 correct localizations on the same 128 artificial paths through Kepler images.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/moving-object-subtraction/">
+<meta property="og:title" content="The star subtraction was eating the moving object">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ejoliet.github.io/blog/moving-object-subtraction/">
+<meta property="og:description" content="Changing the background estimate took me from 11 to 19 correct localizations on the same 128 artificial paths through Kepler images.">
+<link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Emmanuel Joliet — Blog">
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#fcfbf7;--ink:#182e3b;--accent:#00677b;--muted:#415e6b;--rule:#a5b6b7;--chip:#eef3f1}
+@media (prefers-color-scheme:dark){:root{--bg:#10181d;--ink:#e6ecec;--accent:#6fc3d4;--muted:#a7b8bd;--rule:#3a4a50;--chip:#1a262c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,2.2vw,20px)/1.58 Georgia,serif}
+main{width:min(715px,90vw);margin:0 auto;padding:42px 0 70px}
+header,footer,.meta,.filters{font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--accent);letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+header{padding-bottom:15px;border-bottom:2px solid}
+footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
+header a,footer a{color:inherit;text-decoration:none}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{margin:34px 0 8px;font-size:clamp(38px,6vw,60px);line-height:1.05;font-weight:500;letter-spacing:-.04em}
+.lede{color:var(--accent);font-style:italic;margin:0 0 30px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 34px}
+.filters button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:35px}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+article{padding:22px 0;border-top:1px solid var(--rule)}
+article h2{margin:0 0 6px;font-size:1.45em;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+article h2 a{color:inherit;text-decoration:none}
+article h2 a:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.meta a{color:var(--accent)}
+.summary{margin:0;color:var(--ink)}
+.empty{color:var(--muted);font-style:italic}
+@media(max-width:540px){header,footer{font-size:10px}main{padding-top:22px}}
+
+h1{font-size:clamp(39px,5.8vw,56px)}h2{font:500 1.65em/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.45em 0 .5em}code,pre{font: .84em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+pre{padding:17px 18px;background:#102e35;color:#d7f5e7;white-space:pre-wrap;border-left:4px solid #6cd0ac;border-radius:3px}pre code{font:inherit}p code{color:var(--accent)}figure{margin:30px 0;padding:22px 0 25px;border-block:1px solid var(--rule);font:14px system-ui,sans-serif}figure div{display:grid;grid-template-columns:52px 1fr;align-items:center;margin:9px 0}figure strong{font:600 15px ui-monospace,monospace}figure span{padding:5px 0;position:relative}figure span:after{content:"";display:block;height:6px;margin-top:7px;background:linear-gradient(to right,var(--accent) var(--w),var(--chip) var(--w))}
+figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px}.run{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 14px system-ui,sans-serif}.run a:first-child{background:var(--accent);color:var(--bg);text-decoration:none;padding:13px 16px;border-radius:4px}.meta{margin-top:17px}.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}button{cursor:pointer;background:var(--chip);border:1px solid var(--rule);padding:9px 14px;color:var(--accent);border-radius:4px;font:600 14px system-ui,sans-serif}header,footer{flex-wrap:wrap}
+
+h1{overflow-wrap:anywhere;text-wrap:balance}h2{text-wrap:balance}
+table{font:14px/1.5 system-ui,sans-serif;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top}
+th{background:var(--chip);text-wrap:balance}td:first-child{font-weight:550}
+.scroll{max-width:100%;overflow-x:auto;margin:1.35em 0}
+.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}
+.series{margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:520px){h1{font-size:36px}table{font-size:12px}td,th{padding:8px 5px;overflow-wrap:anywhere}.run{gap:16px}}
+</style></head>
+<body><main>
+<header><a href="../">← Emmanuel Joliet</a><time datetime="2026-12-28">28 December 2026</time></header>
+<p class="meta"><a href="../preprint-field-notes/">Preprint field notes</a> · 1 of 5</p>
+<h1>The star subtraction was eating the moving object</h1>
+<p>At the middle brightness I tried, the search put the object in the right place 11 times out of 128. I changed which images went into the background estimate. The same search got 19 right.</p>
+<p>I started with <a href="https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data">Anthropic’s account of finding a dwarf planet candidate</a>. The useful detail was in section 2.1 of <a href="https://arxiv.org/abs/2611.18452v1">Han et al. (2026)</a>. To estimate the stationary sky, they skip images close in time to the one they are cleaning. A slow object can spend several exposures in almost the same pixels. Subtract their median and you subtract some of the object too.</p>
+<h2>A test small enough to run on a laptop</h2>
+<p>I used <a href="https://github.com/lightkurve/lightkurve/blob/f762d52b09f0e928b691e4a5700dcb849fcbcb27/tests/data/test-tpf-kplr-tabby-100-cadences.fits">100 Kepler exposures of KIC 8462852</a> from the Lightkurve tests. I kept the 78 frames with zero quality flags and finite flux. That left a 10 × 11 pixel field spanning 1.737 days.</p>
+<p>I added one artificial source at a time. Each followed a straight path with a Gaussian profile, 0.8 pixel standard deviation. I picked 128 different templates from a bank of 684, then perturbed each midpoint and displacement component by up to 0.4 pixel. The search had to find the best path across the entire bank.</p>
+<p>The control subtracted the temporal median of all 78 images. The second pass excluded images within 32% of the time span, roughly 13.3 hours on each side. At least 25 references remained for every frame. This adapts the paper’s time gap to a shorter sequence.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Injected flux scale</th>
+<th style="text-align: right;">All frames</th>
+<th style="text-align: right;">Time gap</th>
+<th style="text-align: right;">Paths gained / lost</th>
+<th style="text-align: right;">Median response, all → gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0/128</td>
+<td style="text-align: right;">3/128</td>
+<td style="text-align: right;">3 / 0</td>
+<td style="text-align: right;">45% → 80%</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">11/128</td>
+<td style="text-align: right;">19/128</td>
+<td style="text-align: right;">8 / 0</td>
+<td style="text-align: right;">51% → 82%</td>
+</tr>
+<tr>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">48/128</td>
+<td style="text-align: right;">52/128</td>
+<td style="text-align: right;">9 / 5</td>
+<td style="text-align: right;">56% → 83%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Flux is the Gaussian amplitude integrated over the ideal continuous plane in the stamp’s flux units. I held inverse-variance weights fixed using robust scatter in the original frames. A hit means the winning path was within 0.75 pixel root mean square of the injected trajectory. The response measures the weighted signal at the true path after subtracting the identical run without an injection. At flux 20 the middle half of responses moved from 35–67% to 61–92%.</p>
+<h2>Where the improvement stopped</h2>
+<p>The image without any injections still produces a winner. It coincided with zero test paths under the global median and one under the time gap. The search has no calibrated detection threshold. At the highest brightness the gap preserved much more signal but added only four net localizations.</p>
+<p>All 128 paths share one noise field. The real paper uses the Transiting Exoplanet Survey Satellite, star models, curved paths and independent confirmations. These Kepler tests measure self-subtraction and path ranking on one stamp. They cannot estimate survey completeness or establish a discovery.</p>
+<p>For Roman I’d keep the time gap as an injection-test parameter. The decisive experiment is to hold the false alarms per detector fixed across unseen fields, then compare recovery by speed, source density and brightness.</p>
+<p>Run <code>uv run studies.py</code> from the bundle. The <code>moving()</code> function writes every paired trial to <code>results/tracks.csv</code>.</p>
+<div class="run"><a href="../preprint-field-notes/code/Preprint-Studies.zip" download>Download the studies</a>
+<a href="code/README.md">Run instructions</a><a href="code/tracks.csv" download>Results (CSV)</a></div>
+<p class="fine">I used an AI assistant to write and run the code for this exploratory study. The <a href="../preprint-field-notes/#method">series notes</a> describe the selection and the datasets.</p>
+<p class="series"><a href="../preprint-field-notes/">Browse all five studies and search the paper catalogue →</a></p>
+<footer><a href="../">All field notes</a><a href="../feed.xml">RSS</a></footer>
+</main></body></html>

@@ -1,1 +1,88 @@
-[{"categories":["Field notes","Datasets"],"date":"2026-12-27","slug":"readmerace","summary":"I got 220 successful installs. Six of them had installed the same prerequisite. Then I tried importing Keras.","title":"I tested 1,000 Python READMEs and installed uv six times"},{"categories":["Field notes","Datasets"],"date":"2026-12-25","slug":"racecheck","summary":"I simulated three pushes to the same branch, A, B and C. A deployed, B deployed, and C's deploy job never ran. I built RaceCheck in Blood and ran it over 7,609 workflow files from 1,000 open-source repositories.","title":"How an older build can cancel a newer deployment in GitHub Actions"},{"categories":["Roman","Datasets","Field notes"],"date":"2026-12-20","series":"Roman field notes","slug":"roman-lmc-1006","summary":"I expected the shorter gap to win. Then I looked at the timestamps: every one of the 93 repeated pointings of the LMC bar put more than seven hours between F062 and F146 — and for a two-hour variable, the longer first-pass delay can give the better color.","title":"When a longer wait gives a better Roman color"}]
+[
+  {
+    "slug": "moving-object-subtraction",
+    "title": "The star subtraction was eating the moving object",
+    "date": "2026-12-28",
+    "categories": [
+      "Field notes",
+      "Datasets"
+    ],
+    "series": "Preprint field notes",
+    "summary": "Changing the background estimate took me from 11 to 19 correct localizations on the same 128 artificial paths through Kepler images."
+  },
+  {
+    "slug": "sky-graph-shuffles",
+    "title": "How much of the original sky survives 1,000 graph shuffles?",
+    "date": "2026-12-28",
+    "categories": [
+      "Field notes",
+      "Datasets"
+    ],
+    "series": "Preprint field notes",
+    "summary": "After 1,000 proposals one sampler kept a median of 68 of the original 72 edges. The other kept 8.5. Both preserved every star’s degree."
+  },
+  {
+    "slug": "exoplanet-shuffles",
+    "title": "Two ways to shuffle 702 exoplanets",
+    "date": "2026-12-28",
+    "categories": [
+      "Field notes",
+      "Datasets"
+    ],
+    "series": "Preprint field notes",
+    "summary": "I got a probability of 0.268 on my first calculation and 0.000000283 on the second. Both kept the same yearly discovery totals and the same totals by discovery method."
+  },
+  {
+    "slug": "filter-stability",
+    "title": "A sharper bound saved one filter step in eight cases",
+    "date": "2026-12-28",
+    "categories": [
+      "Field notes",
+      "Datasets"
+    ],
+    "series": "Preprint field notes",
+    "summary": "I tested 30 small matrix filters. A tighter bound saved one step in eight cases. Eight others never reached the tolerance under either bound within 32 steps."
+  },
+  {
+    "slug": "fourier-exponents",
+    "title": "Would I rewrite a Fourier transform for this exponent?",
+    "date": "2026-12-28",
+    "categories": [
+      "Field notes"
+    ],
+    "series": "Preprint field notes",
+    "summary": "At a billion inputs, a 2% overhead erased every gain in my comparison of the leading terms for three algorithms."
+  },
+  {
+    "categories": [
+      "Field notes",
+      "Datasets"
+    ],
+    "date": "2026-12-27",
+    "slug": "readmerace",
+    "summary": "I got 220 successful installs. Six of them had installed the same prerequisite. Then I tried importing Keras.",
+    "title": "I tested 1,000 Python READMEs and installed uv six times"
+  },
+  {
+    "categories": [
+      "Field notes",
+      "Datasets"
+    ],
+    "date": "2026-12-25",
+    "slug": "racecheck",
+    "summary": "I simulated three pushes to the same branch, A, B and C. A deployed, B deployed, and C's deploy job never ran. I built RaceCheck in Blood and ran it over 7,609 workflow files from 1,000 open-source repositories.",
+    "title": "How an older build can cancel a newer deployment in GitHub Actions"
+  },
+  {
+    "categories": [
+      "Roman",
+      "Datasets",
+      "Field notes"
+    ],
+    "date": "2026-12-20",
+    "series": "Roman field notes",
+    "slug": "roman-lmc-1006",
+    "summary": "I expected the shorter gap to win. Then I looked at the timestamps: every one of the 93 repeated pointings of the LMC bar put more than seven hours between F062 and F146 — and for a two-hour variable, the longer first-pass delay can give the better color.",
+    "title": "When a longer wait gives a better Roman color"
+  }
+]
