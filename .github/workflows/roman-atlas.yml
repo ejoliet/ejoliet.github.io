@@ -1,0 +1,55 @@
+name: Roman Atlas daily refresh
+
+on:
+  schedule:
+    - cron: '17 14 * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/roman-atlas.yml
+      - .github/roman-atlas/**
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: roman-atlas-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          sparse-checkout: |
+            .github/roman-atlas
+            roman-atlas
+      - name: Install dependencies and test change detection
+        run: |
+          python3 -m venv "$RUNNER_TEMP/atlas"
+          source "$RUNNER_TEMP/atlas/bin/activate"
+          echo "$RUNNER_TEMP/atlas/bin" >> "$GITHUB_PATH"
+          python -m pip install -r .github/roman-atlas/requirements.txt
+          python .github/roman-atlas/test_refresh.py
+          python .github/roman-atlas/check.py
+      - name: Refresh program status and archive counts
+        run: python .github/roman-atlas/refresh.py
+      - name: Check the dashboard and export CSV and notebook
+        run: python .github/roman-atlas/check.py
+      - name: Publish verified files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- roman-atlas/{index.html,Roman-Programs.csv,changes.json,Roman-Quickstart.ipynb}
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh Roman Atlas $(date -u +%F)"
+          git push origin HEAD:master
+          # A GITHUB_TOKEN push alone does not trigger branch-based Pages.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

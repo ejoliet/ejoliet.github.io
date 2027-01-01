@@ -1,0 +1,16 @@
+[project]
+name = "readmerace"
+version = "0.1.0"
+description = "Race a documented Python install in a fresh environment"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+readmerace = "readmerace:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["readmerace", "readmerace_probe"]

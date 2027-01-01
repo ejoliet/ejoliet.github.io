@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I tested 1,000 Python READMEs and installed uv six times</title><meta name="description" content="I got 220 successful installs. Six of them had installed the same prerequisite. Then I tried importing Keras.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/readmerace/">
+<meta property="og:title" content="I tested 1,000 Python READMEs and installed uv six times"><meta property="og:type" content="article">
+<meta property="og:description" content="I got 220 successful installs. Six of them had installed the same prerequisite. Then I tried importing Keras."><meta property="og:url" content="https://ejoliet.github.io/blog/readmerace/">
+<link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Emmanuel Joliet">
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#fcfbf7;--ink:#182e3b;--accent:#00677b;--muted:#415e6b;--rule:#a5b6b7;--chip:#eef3f1}
+@media (prefers-color-scheme:dark){:root{--bg:#10181d;--ink:#e6ecec;--accent:#6fc3d4;--muted:#a7b8bd;--rule:#3a4a50;--chip:#1a262c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,2.2vw,20px)/1.58 Georgia,serif}
+main{width:min(715px,90vw);margin:0 auto;padding:42px 0 70px}
+header,footer,.meta,.filters{font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--accent);letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+header{padding-bottom:15px;border-bottom:2px solid}
+footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
+header a,footer a{color:inherit;text-decoration:none}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{margin:34px 0 8px;font-size:clamp(38px,6vw,60px);line-height:1.05;font-weight:500;letter-spacing:-.04em}
+.lede{color:var(--accent);font-style:italic;margin:0 0 30px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 34px}
+.filters button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:35px}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+article{padding:22px 0;border-top:1px solid var(--rule)}
+article h2{margin:0 0 6px;font-size:1.45em;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+article h2 a{color:inherit;text-decoration:none}
+article h2 a:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.meta a{color:var(--accent)}
+.summary{margin:0;color:var(--ink)}
+.empty{color:var(--muted);font-style:italic}
+@media(max-width:540px){header,footer{font-size:10px}main{padding-top:22px}}
+
+h1{font-size:clamp(39px,5.8vw,56px)}h2{font:500 1.65em/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.45em 0 .5em}code,pre{font: .84em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+pre{padding:17px 18px;background:#102e35;color:#d7f5e7;white-space:pre-wrap;border-left:4px solid #6cd0ac;border-radius:3px}pre code{font:inherit}p code{color:var(--accent)}figure{margin:30px 0;padding:22px 0 25px;border-block:1px solid var(--rule);font:14px system-ui,sans-serif}figure div{display:grid;grid-template-columns:52px 1fr;align-items:center;margin:9px 0}figure strong{font:600 15px ui-monospace,monospace}figure span{padding:5px 0;position:relative}figure span:after{content:"";display:block;height:6px;margin-top:7px;background:linear-gradient(to right,var(--accent) var(--w),var(--chip) var(--w))}
+figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px}.run{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 14px system-ui,sans-serif}.run a:first-child{background:var(--accent);color:var(--bg);text-decoration:none;padding:13px 16px;border-radius:4px}.meta{margin-top:17px}.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}button{cursor:pointer;background:var(--chip);border:1px solid var(--rule);padding:9px 14px;color:var(--accent);border-radius:4px;font:600 14px system-ui,sans-serif}header,footer{flex-wrap:wrap}
+</style></head><body><main>
+<header><a href="../">← Emmanuel Joliet</a><span>Field notes · 27 December 2026</span></header>
+<h1>I tested 1,000 Python READMEs and installed uv six times</h1>
+<p class="lede">I got 220 successful installs. Six of them had installed the same prerequisite. Then I tried importing Keras.</p>
+<p>It took 0.249 seconds to install <a href="https://github.com/opendatalab/MinerU/blob/61a9969cc6090da503be4c00dd91b761ae31cad3/README.md">MinerU</a>. That seemed quick for a tool that turns PDFs into Markdown. I looked at the command my program had picked.</p>
+<pre>pip install uv</pre>
+<p>Ah.</p>
+<p>I had built a little command-line tool called ReadmeRace to answer a question I have every time I land on a promising GitHub project. How long before I can do something with it?</p>
+<p>I was using uv to install uv.</p>
+<p class="run"><a href="leaderboard.html">Explore the 1,000 results →</a><a href="code/results.json" download>Download the data</a></p>
+<h2>What did I actually install?</h2>
+<p>I took ten pages of GitHub search results sorted by stars, filtered to Python. That gave me 1,000 distinct repositories, the smallest with 10,925 stars. The first one was <a href="https://github.com/public-apis/public-apis/blob/549fabe7ae8938968e2fe3786e621fd1a1ce77ff/README.md">a list of public APIs</a>. A list is a perfectly good reason to have a GitHub repository.</p>
+<p>I extracted the code blocks from each README and looked for a pip install command I could translate into a list of packages. I wanted to avoid handing someone else's shell script to my machine. That ruled out a lot of perfectly reasonable installation instructions, including <code>pip install -r requirements.txt</code>.</p>
+<p>I found a candidate in 365 READMEs. I ran each in a fresh Python environment with uv, required binary wheels and checked the installed distributions and their dependencies. I stopped each attempt after 45 seconds.</p>
+<p>Of those 365 commands, 220 passed. Another 90 timed out and 54 had no compatible solution under my rules. The remaining one was <a href="https://github.com/QwenAudio/CosyVoice/blob/06becc8476ae40d1cb9afe8143e7311e650a301c/README.md">a local wheel filename</a> that fooled my parser. My empty directory didn't contain the file.</p>
+<p>Six of the 220 had installed just <code>uv</code>. I needed a better way to decide what belonged on a leaderboard.</p>
+<figure aria-label="Filtering the sample from 1,000 repositories to 64 successful imports">
+<div><strong>1,000</strong><span style="--w:100%">Repositories sampled</span></div>
+<div><strong>365</strong><span style="--w:36.5%">Selected commands</span></div>
+<div><strong>221</strong><span style="--w:22.1%">Package name matched the repository</span></div>
+<div><strong>134</strong><span style="--w:13.4%">Matching installs passed</span></div>
+<div><strong>78</strong><span style="--w:7.8%">Matching imports found and tested</span></div>
+<div><strong>64</strong><span style="--w:6.4%">Imports passed</span></div>
+<figcaption>Each row narrows the previous one. The 220 successful installs include 86 with different names. I left those out of the ranking.</figcaption>
+</figure>
+<p>I gave preference to commands containing a distribution with the same name as the repository, ignoring case and treating dots, hyphens and underscores alike. If nothing matched I still tried the first command I could parse. You can see it in the results.</p>
+<p>This is deliberately crude. <a href="https://github.com/openai/openai-python">openai-python</a> installs as <code>openai</code>. A human can see why. My rule leaves it out.</p>
+<h2>Keras installed successfully</h2>
+<p>The <a href="https://github.com/keras-team/keras/blob/95fa416b7f1ec67a3aa6127185be7148325c1351/README.md">Keras README</a> gave me this line.</p>
+<pre>pip install keras --upgrade</pre>
+<p>I got Keras 3.16.0, thirteen distributions in total and a clean dependency check. Then I ran <code>import keras</code> in an isolated process. I reran the probe with error reporting to find out what happened.</p>
+<pre>ModuleNotFoundError: No module named 'tensorflow'</pre>
+<p>Look at the very next instruction in the README. It tells you to choose a backend. TensorFlow, JAX and PyTorch are options. The sentence that mattered was outside the code block.</p>
+<p>That failure is on my test. It's also my favorite result of the experiment.</p>
+<p>I found 78 matching installs with a matching import in the README. I tried loading the top-level modules in a restricted Linux process. 64 loaded, 12 failed and two hit the probe's time limit. The sandbox blocks networking and subprocesses, which can itself break imports. Even a successful import tells me nothing about whether I can convert a PDF.</p>
+<h2>What the clock measures</h2>
+<p>The first pass mixed downloads, cache hits and other jobs sharing the machine. I also ran short of disk space. I retried 14 runner errors and kept the original outcomes in the data. I wouldn't use those timings to compare projects.</p>
+<p>Once the downloads finished I ran the 134 matching installs again, one at a time, offline. Each got three fresh environments. The <a href="leaderboard.html">leaderboard</a> uses the middle time for creating the environment, installing from cache and checking it. The import probe is separate. Click a row to see all three times, the command and the README at the revision I saw.</p>
+<p>If you want to know how long a first-time user will wait on a laptop with an empty cache, I still don't know.</p>
+<h2>Try it on a repository</h2>
+<p>With <a href="https://docs.astral.sh/uv/">uv</a> installed, this runs the check on <a href="https://github.com/psf/requests/blob/411597aec6a58dd07c89e27edfd3c092fc5a9cb8/README.md">Requests</a>. Substitute your own repository at the end.</p>
+<pre><code id="cmd">uvx --from https://ejoliet.github.io/blog/readmerace/code/readmerace-0.1.0-py3-none-any.whl readmerace psf/requests</code></pre>
+<div class="run"><button id="copy">Copy command</button><a href="code/README.md">Reproduce the study</a><a href="https://github.com/ejoliet/ejoliet.github.io/tree/master/blog/readmerace/code">Source</a></div>
+<p class="fine">Use <code>--plan</code> to inspect the selection without installing packages. The default run checks installation only. The optional import probe requires a disposable Linux runner.</p>
+<p>The next README I write will have two commands next to each other. The first installs the thing. The second does something small with it and shows you the answer you should get.</p>
+<footer><a href="../">All field notes</a><a href="../feed.xml">RSS</a></footer></main>
+<script>document.querySelector('#copy').onclick=async function(){const c=document.querySelector('#cmd');try{await navigator.clipboard.writeText(c.textContent);this.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(range);this.textContent='Command selected'}};</script></body></html>
