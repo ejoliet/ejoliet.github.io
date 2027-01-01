@@ -1,5 +1,16 @@
 [
   {
+    "slug": "gaia-json",
+    "title": "I sent 1,000 Gaia IDs through JavaScript. Seven still found the same row.",
+    "date": "2027-01-01",
+    "categories": [
+      "Datasets",
+      "Field notes"
+    ],
+    "series": "Playground",
+    "summary": "A JavaScript equality check passed for all 1,000 identifiers. SQLite found seven of the original rows. In 260 cases the browser held the exact integer and still sent back different digits."
+  },
+  {
     "slug": "roman-dryout",
     "date": "2027-01-01",
     "title": "The same Roman cuts gave me 182 pairs, then 4,974",

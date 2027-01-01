@@ -27,6 +27,15 @@
       <description>With five simulated gravity readings along Jupiter’s orbit and one part per million of noise, I recovered the injected mass to within 1% in 54 of 512 trials. I moved the readings from one day apart to fourteen days apart. The count went up to 410.</description>
     </item>
     <item>
+      <title>I sent 1,000 Gaia IDs through JavaScript. Seven still found the same row.</title>
+      <link>https://ejoliet.github.io/blog/gaia-json/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/gaia-json/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <category>Datasets</category>
+      <category>Field notes</category>
+      <description>A JavaScript equality check passed for all 1,000 identifiers. SQLite found seven of the original rows. In 260 cases the browser held the exact integer and still sent back different digits.</description>
+    </item>
+    <item>
       <title>What survived a zero-flag cut in eight Roman visits?</title>
       <link>https://ejoliet.github.io/blog/roman-neighbor-test/</link>
       <guid isPermaLink="true">https://ejoliet.github.io/blog/roman-neighbor-test/</guid>

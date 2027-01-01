@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I sent 1,000 Gaia IDs through JavaScript. Seven still found the same row. · Emmanuel Joliet</title>
+<meta name="description" content="A JavaScript equality check passed for all 1,000 identifiers. SQLite found seven of the original rows. In 260 cases the browser held the exact integer and still sent back different digits.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/gaia-json/">
+<meta property="og:title" content="I sent 1,000 Gaia IDs through JavaScript. Seven still found the same row.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ejoliet.github.io/blog/gaia-json/">
+<meta property="og:description" content="A JavaScript equality check passed for all 1,000 identifiers. SQLite found seven of the original rows. In 260 cases the browser held the exact integer and still sent back different digits.">
+<link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Emmanuel Joliet — Blog">
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#fcfbf7;--ink:#182e3b;--accent:#00677b;--muted:#415e6b;--rule:#a5b6b7;--chip:#eef3f1}
+@media (prefers-color-scheme:dark){:root{--bg:#10181d;--ink:#e6ecec;--accent:#6fc3d4;--muted:#a7b8bd;--rule:#3a4a50;--chip:#1a262c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,2.2vw,20px)/1.58 Georgia,serif}
+main{width:min(715px,90vw);margin:0 auto;padding:42px 0 70px}
+header,footer,.meta,.filters{font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--accent);letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+header{padding-bottom:15px;border-bottom:2px solid}
+footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
+header a,footer a{color:inherit;text-decoration:none}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{margin:34px 0 8px;font-size:clamp(38px,6vw,60px);line-height:1.05;font-weight:500;letter-spacing:-.04em}
+.lede{color:var(--accent);font-style:italic;margin:0 0 30px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 34px}
+.filters button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:35px}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+article{padding:22px 0;border-top:1px solid var(--rule)}
+article h2{margin:0 0 6px;font-size:1.45em;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+article h2 a{color:inherit;text-decoration:none}
+article h2 a:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.meta a{color:var(--accent)}
+.summary{margin:0;color:var(--ink)}
+.empty{color:var(--muted);font-style:italic}
+@media(max-width:540px){header,footer{font-size:10px}main{padding-top:22px}}
+
+h1{font-size:clamp(39px,5.8vw,56px)}h2{font:500 1.65em/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.45em 0 .5em}code,pre{font: .84em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+pre{padding:17px 18px;background:#102e35;color:#d7f5e7;white-space:pre-wrap;border-left:4px solid #6cd0ac;border-radius:3px}pre code{font:inherit}p code{color:var(--accent)}figure{margin:30px 0;padding:22px 0 25px;border-block:1px solid var(--rule);font:14px system-ui,sans-serif}figure div{display:grid;grid-template-columns:52px 1fr;align-items:center;margin:9px 0}figure strong{font:600 15px ui-monospace,monospace}figure span{padding:5px 0;position:relative}figure span:after{content:"";display:block;height:6px;margin-top:7px;background:linear-gradient(to right,var(--accent) var(--w),var(--chip) var(--w))}
+figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px}.run{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 14px system-ui,sans-serif}.run a:first-child{background:var(--accent);color:var(--bg);text-decoration:none;padding:13px 16px;border-radius:4px}.meta{margin-top:17px}.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}button{cursor:pointer;background:var(--chip);border:1px solid var(--rule);padding:9px 14px;color:var(--accent);border-radius:4px;font:600 14px system-ui,sans-serif}header,footer{flex-wrap:wrap}
+
+h1{overflow-wrap:anywhere;text-wrap:balance}h2{text-wrap:balance}
+table{font:14px/1.5 system-ui,sans-serif;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top}
+th{background:var(--chip);text-wrap:balance}td:first-child{font-weight:550}
+.scroll{max-width:100%;overflow-x:auto;margin:1.35em 0}
+.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}
+.series{margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:520px){h1{font-size:36px}table{font-size:12px}td,th{padding:8px 5px;overflow-wrap:anywhere}.run{gap:16px}}
+
+.demo{margin:1.6em 0;padding:20px;background:var(--chip);border-top:3px solid var(--accent);font:15px/1.5 system-ui,sans-serif}
+.demo label{display:block;font-weight:600}
+.demo select{display:block;width:100%;margin:.65em 0 1.1em;background:var(--bg);border:1px solid var(--rule);padding:10px;color:var(--ink);font:inherit}
+.demo dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:8px}
+.demo dd{margin:0;font:600 16px/1.5 ui-monospace,monospace}
+.demo output{display:block;color:var(--accent);font-weight:600;border-top:1px solid var(--rule);padding-top:12px;margin-top:16px}
+@media(max-width:530px){.demo dl{display:block}.demo dd{margin-bottom:10px}.demo{padding:13px}.demo dd{font-size:15px}}
+</style></head>
+<body><main>
+<header><a href="../">← Emmanuel Joliet</a><time datetime="2027-01-01">1 January 2027</time></header>
+<h1>I sent 1,000 Gaia IDs through JavaScript. Seven still found the same row.</h1>
+<p class="lede">A JavaScript equality check passed for all 1,000 identifiers. SQLite found seven of the original rows. In 260 cases the browser held the exact integer and still sent back different digits.</p>
+<p>Here’s one of them. The Gaia source identifier ends in <strong>736</strong>.</p>
+<pre><code>const id = JSON.parse("97349660011940736")
+BigInt(id).toString()    // "97349660011940736"
+JSON.stringify(id)       // "97349660011940740"</code></pre>
+<p>I expected trouble when JavaScript read a large integer. This one made it through the read. It changed on the way out.</p>
+<h2>Would a click find the same star?</h2>
+<p>Simon Willison’s <a href="https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/">Datasette retrospective</a> sent me back to his <a href="https://simonwillison.net/2026/Dec/8/the-datasette-json-api/">JSON example</a>. I wanted to know what would happen if I built a catalog viewer that fetched a table, let me pick a row and sent its identifier back for a second query.</p>
+<p>I downloaded 1,000 source identifiers from the European Space Agency’s Gaia Data Release 3 archive. You can get the same set with this query.</p>
+<pre><code>SELECT TOP 1000 source_id
+FROM gaiadr3.gaia_source
+WHERE random_index &lt; 1000</code></pre>
+<p>I made <code>source_id</code> the integer primary key of a SQLite table and queried it through Datasette. I checked the raw JSON in Python. Every digit of every key was there.</p>
+<p>I passed that JSON to Chromium, parsed it and serialized each identifier. Python read each returned token as an integer and looked it up in the local table. Seven matched. The other 993 found no row. I didn’t check those changed keys against the full Gaia catalog.</p>
+<h2>Two ways to fool myself</h2>
+<p>This check passed every time.</p>
+<pre><code>JSON.parse(JSON.stringify(id)) === id</code></pre>
+<p>Both sides use the same JavaScript number. For the first example above, the spacing between representable values is 16. Add four to the original identifier and JavaScript still lands on the same number. SQLite can tell the two integers apart.</p>
+<p>JavaScript <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toString">prints enough significant digits</a> to read back the same number. The shortest spelling can end in a zero even when the exact integer ends in a six.</p>
+<table><thead><tr><th scope="col">After parsing</th><th scope="col">Original key returned</th><th scope="col">Different key returned</th></tr></thead>
+<tbody><tr><th scope="row">Exact integer</th><td>4</td><td>260</td></tr>
+<tr><th scope="row">Rounded integer</th><td>3</td><td>733</td></tr></tbody></table>
+<p>Those three in the lower left surprised me. They came back with the right digits even though the browser had held a different integer. Checking the final lookup alone would have missed them.</p>
+<section class="demo" aria-label="Inspect a Gaia identifier" hidden>
+<label for="example">Try three keys from the sample in your browser</label>
+<select id="example">
+<option value="97349660011940736">Exact on read, changed on write</option>
+<option value="1325552977722812288">Changed on read and on write</option>
+<option value="4131773863198160000">Rounded, then back to the original</option>
+</select>
+<dl><dt>Gaia key</dt><dd id="inputKey"></dd><dt>Stored integer</dt><dd id="stored"></dd><dt>Returned digits</dt><dd id="sent"></dd></dl>
+<output id="verdict" aria-live="polite" for="example"></output>
+</section>
+<script>
+const picker=document.getElementById("example");
+function inspectKey(){
+  const key=picker.value;
+  const n=JSON.parse(key);
+  const token=JSON.stringify(n);
+  document.getElementById("inputKey").textContent=key;
+  document.getElementById("stored").textContent=BigInt(n).toString();
+  document.getElementById("sent").textContent=token;
+  document.getElementById("verdict").textContent=
+    "JavaScript equality "+(JSON.parse(token)===n?"passes":"fails")+
+    ". The decimal key "+(token===key?"matches.":"differs.");
+}
+if(typeof BigInt==="function"){
+  picker.addEventListener("change",inspectKey);
+  inspectKey();
+  document.querySelector(".demo").hidden=false;
+}
+</script>
+<h2>One change in the query</h2>
+<pre><code>SELECT CAST(source_id AS TEXT) AS source_id
+FROM stars
+ORDER BY stars.source_id</code></pre>
+<p>All 1,000 found their own row. I kept the integer index and changed only the column I sent to the browser. Calling <code>String(id)</code> after parsing got me the same seven as before.</p>
+<p>If I can’t change the query, a browser that supports <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse">the JSON.parse reviver’s <code>context.source</code></a> can keep the original token. That worked for all 1,000 too. It requires the raw response text.</p>
+<pre><code>const rows = JSON.parse(text, (key, value, context) =&gt;
+  key === "source_id" ? context.source : value
+)</code></pre>
+<p>The <a href="https://www.rfc-editor.org/rfc/rfc8259#section-6">integer limit is well documented</a>. What I’d add to a catalog viewer’s tests is a lookup using the exact key it sends back. Next I’d like to try the same selection through a viewer’s table export and reimport.</p>
+<h2>Repeat the test</h2>
+<p>I used Datasette 1.0a48 and Chromium 158 on Linux. This was my own browser code against a local database. The Gaia archive supplied the identifiers.</p>
+<div class="run"><a href="https://github.com/ejoliet/playground/tree/c49ccd1a1ff481b27a8580cdf5b19a62dc4cc4a1/gaia-json">Code and evidence</a>
+<a href="code/README.md">Run instructions</a><a href="code/evidence/rows.csv" download>1,000 rows (CSV)</a></div>
+<p class="fine">Import the identifier columns as text. A spreadsheet can change the digits too.</p>
+<p class="fine">Data from the <a href="https://www.cosmos.esa.int/gaia">European Space Agency’s Gaia mission</a>, processed by the Gaia Data Processing and Analysis Consortium with support from national institutions participating in the Gaia Multilateral Agreement. <a href="https://doi.org/10.1051/0004-6361/202243940">Gaia Collaboration et al. (2023)</a>.</p>
+<p class="fine">I used an AI assistant to develop and run this experiment.</p>
+<footer><a href="../">All field notes</a><a href="../feed.xml">RSS</a></footer>
+</main></body></html>
