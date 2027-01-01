@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I gave Jupiter a straight path and got its mass back · Emmanuel Joliet</title>
+<meta name="description" content="With five simulated gravity readings along Jupiter’s orbit and one part per million of noise, I recovered the injected mass to within 1% in 54 of 512 trials. I moved the readings from one day apart to fourteen days apart. The count went up to 410.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/jupiter-tides/">
+<meta property="og:title" content="I gave Jupiter a straight path and got its mass back">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ejoliet.github.io/blog/jupiter-tides/">
+<meta property="og:description" content="With five simulated gravity readings along Jupiter’s orbit and one part per million of noise, I recovered the injected mass to within 1% in 54 of 512 trials. I moved the readings from one day apart to fourteen days apart. The count went up to 410.">
+<link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Emmanuel Joliet — Blog">
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#fcfbf7;--ink:#182e3b;--accent:#00677b;--muted:#415e6b;--rule:#a5b6b7;--chip:#eef3f1}
+@media (prefers-color-scheme:dark){:root{--bg:#10181d;--ink:#e6ecec;--accent:#6fc3d4;--muted:#a7b8bd;--rule:#3a4a50;--chip:#1a262c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,2.2vw,20px)/1.58 Georgia,serif}
+main{width:min(715px,90vw);margin:0 auto;padding:42px 0 70px}
+header,footer,.meta,.filters{font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--accent);letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+header{padding-bottom:15px;border-bottom:2px solid}
+footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
+header a,footer a{color:inherit;text-decoration:none}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{margin:34px 0 8px;font-size:clamp(38px,6vw,60px);line-height:1.05;font-weight:500;letter-spacing:-.04em}
+.lede{color:var(--accent);font-style:italic;margin:0 0 30px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 34px}
+.filters button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:35px}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+article{padding:22px 0;border-top:1px solid var(--rule)}
+article h2{margin:0 0 6px;font-size:1.45em;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+article h2 a{color:inherit;text-decoration:none}
+article h2 a:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.meta a{color:var(--accent)}
+.summary{margin:0;color:var(--ink)}
+.empty{color:var(--muted);font-style:italic}
+@media(max-width:540px){header,footer{font-size:10px}main{padding-top:22px}}
+
+h1{font-size:clamp(39px,5.8vw,56px)}h2{font:500 1.65em/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.45em 0 .5em}code,pre{font: .84em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+pre{padding:17px 18px;background:#102e35;color:#d7f5e7;white-space:pre-wrap;border-left:4px solid #6cd0ac;border-radius:3px}pre code{font:inherit}p code{color:var(--accent)}figure{margin:30px 0;padding:22px 0 25px;border-block:1px solid var(--rule);font:14px system-ui,sans-serif}figure div{display:grid;grid-template-columns:52px 1fr;align-items:center;margin:9px 0}figure strong{font:600 15px ui-monospace,monospace}figure span{padding:5px 0;position:relative}figure span:after{content:"";display:block;height:6px;margin-top:7px;background:linear-gradient(to right,var(--accent) var(--w),var(--chip) var(--w))}
+figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px}.run{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 14px system-ui,sans-serif}.run a:first-child{background:var(--accent);color:var(--bg);text-decoration:none;padding:13px 16px;border-radius:4px}.meta{margin-top:17px}.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}button{cursor:pointer;background:var(--chip);border:1px solid var(--rule);padding:9px 14px;color:var(--accent);border-radius:4px;font:600 14px system-ui,sans-serif}header,footer{flex-wrap:wrap}
+
+h1{overflow-wrap:anywhere;text-wrap:balance}h2{text-wrap:balance}
+table{font:14px/1.5 system-ui,sans-serif;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top}
+th{background:var(--chip);text-wrap:balance}td:first-child{font-weight:550}
+.scroll{max-width:100%;overflow-x:auto;margin:1.35em 0}
+.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}
+.series{margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:520px){h1{font-size:36px}table{font-size:12px}td,th{padding:8px 5px;overflow-wrap:anywhere}.run{gap:16px}}
+</style></head>
+<body><main>
+<header><a href="../">← Emmanuel Joliet</a><time datetime="2027-01-01">1 January 2027</time></header>
+<p class="meta"><a href="../preprint-field-notes/">Preprint field notes</a> · Celestial mechanics</p>
+<h1>I gave Jupiter a straight path and got its mass back</h1>
+<p>With five simulated gravity readings along Jupiter’s orbit and one part per million of noise, I recovered the injected mass to within 1% in 54 of 512 trials. I moved the readings from one day apart to fourteen days apart. The count went up to 410.</p>
+<p>Same number of readings. Same noise. The second experiment needed 56 days instead of four.</p>
+<h2>A planet hiding in two numbers</h2>
+<p>I found a small inverse problem six pages into OpenAI’s <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Tidal-observation-and-steering-in-the-Newtonian-N-body-problem-December-29-2026/paper.pdf">Tidal observation and steering in the Newtonian N-body problem</a>. How much can you learn about a moving mass if you can sample its gravitational field in just one plane?</p>
+<p>Imagine walking around a small circle and recording the gravitational potential. Keep the parts that repeat twice and three times per lap. More precisely, I simulated the leading coefficients of those harmonics, called M₂ and M₃ in equation 2.1. They’re complex numbers, so each records strength and phase.</p>
+<p>For one body, dividing M₃ by M₂ gives its projected position divided by its squared distance. Call that ratio b. Dividing M₂ by b² gives mass divided by distance. A snapshot leaves an entire family of masses that fit.</p>
+<p><a href="https://doi.org/10.1088/0266-5611/19/2/307">Earlier work by Nara and Ando</a> used projected multipoles to locate sources. The part I wanted to try in Theorem 2.1 was using motion to recover the missing distance. With a straight, nonradial path the position and velocity span a plane. One direction in it projects at full length. That fixes the scale. You can still flip the trajectory across the measuring plane.</p>
+<h2>The straight line mattered</h2>
+<p>I took the Jupiter system’s position and velocity relative to the Sun from the Jet Propulsion Laboratory’s <a href="https://ssd.jpl.nasa.gov/planets/eph_export.html">DE440s ephemeris</a>. I drew 512 times across twelve years starting at J2000 and picked a random measuring plane at each time. I gave the source a mass of one in arbitrary units. Only the simulated harmonics and the sample spacing went into the inverse.</p>
+<p>First I let the source keep moving along its tangent. Without noise, the straight-line inverse recovered the mass to within 1% in all 512 trials. Then I used the actual curved trajectory at the same daily spacing. Median absolute error jumped to <strong>29.95%</strong>. Even assuming the body sat in the measuring plane did better at 14.53%.</p>
+<p>Shrinking the time step won’t remove acceleration from a second derivative. The full paper builds a way to isolate straight-path derivatives in a specially arranged encounter. I tried something simpler for a single orbit.</p>
+<h2>One extra derivative</h2>
+<p>The paper uses the second derivative of M₂ for a single source. I already had five values of M₃. Why waste them?</p>
+<p>If acceleration points toward the origin, write it as −K times position. Let d be speed squared divided by distance squared. Substituting the accelerated path into equation 2.1 changes the straight-line estimates to</p>
+<pre><code class="language-text">C₂ = d − 3K/5
+C₃ = d − 4K/7
+ d = 21 C₃ − 20 C₂
+</code></pre>
+<p>That last line is my modification. It cancels radial acceleration without supplying the distance or the Sun’s mass. It also subtracts two large numbers. I expected trouble with noise.</p>
+<h2>How much trouble?</h2>
+<p>I added independent complex Gaussian errors with a root mean square of one part per million of each moment. I reused each draw across spacings. Here’s the fraction of masses within 1% in all 512 trials. Invalid answers count as misses.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align: right;">1 day</th>
+<th style="text-align: right;">7 days</th>
+<th style="text-align: right;">14 days</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assume the source lies in the plane</td>
+<td style="text-align: right;">12.9%</td>
+<td style="text-align: right;">12.9%</td>
+<td style="text-align: right;">12.9%</td>
+</tr>
+<tr>
+<td>Use the median projection for random orientations</td>
+<td style="text-align: right;">2.5%</td>
+<td style="text-align: right;">2.5%</td>
+<td style="text-align: right;">2.5%</td>
+</tr>
+<tr>
+<td>Straight-line inverse</td>
+<td style="text-align: right;">4.9%</td>
+<td style="text-align: right;">4.5%</td>
+<td style="text-align: right;">4.5%</td>
+</tr>
+<tr>
+<td>Cancel radial acceleration</td>
+<td style="text-align: right;"><strong>10.5%</strong></td>
+<td style="text-align: right;"><strong>44.5%</strong></td>
+<td style="text-align: right;"><strong>80.1%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>At daily spacing, 210 corrected trials failed the physical checks. At fourteen days, all 512 returned a mass. The corrected median error was 0.33%. The gain over the in-plane estimate was 67.2 percentage points, with a paired 95% bootstrap interval of 62.9 to 71.3 points.</p>
+<p>Second differences divide by the square of the time step. Spacing the readings fourteen times farther apart cuts that noise term by a factor of 196. The longer arc also introduces error. With zero noise, the corrected method missed twice at fourteen days and never at seven.</p>
+<p>At 100 parts per million, even the fourteen-day result fell to <strong>11.7%</strong>, with 176 invalid estimates. The in-plane shortcut scored 13.3%. I wouldn’t count on a gain there.</p>
+<h2>Would I use this for Roman?</h2>
+<p>No. The <a href="https://science.nasa.gov/mission/roman-space-telescope/microlensing/">Nancy Grace Roman Space Telescope’s microlensing survey</a> measures how a star’s apparent brightness changes. I supplied two local gravitational potential coefficients at every step. There’s no demonstrated way here to get those from a light curve.</p>
+<p>I’d keep this as a test for gravity simulations. A straight-line test alone would have passed every case and missed the biggest source of error. The sample covers one orbit family, the noise is artificial, and the interval measures variation across simulated views and times. This experiment didn’t weigh Jupiter or verify the paper’s full three-body construction.</p>
+<h2>Run it</h2>
+<pre><code class="language-bash">curl -fLO https://ejoliet.github.io/blog/jupiter-tides/code/jupiter-tides.zip
+unzip jupiter-tides.zip -d jupiter-tides
+cd jupiter-tides
+uv run tides.py
+</code></pre>
+<p>The first run downloads the 32.7 MB ephemeris and checks its digest. The script checks straight and circular paths, reflections and mass rescaling before writing the table. <a href="code/README.md">Run notes</a> include the equations, seeds and data terms. <a href="code/results.csv">All 56 results</a> include the failed trials in each denominator.</p>
+<p>I used an AI assistant to develop and run this experiment.</p>
+<div class="run"><a href="code/jupiter-tides.zip" download>Download the study</a>
+<a href="code/tides.py" download>Python</a><a href="code/results.csv" download>Results (CSV)</a></div>
+<footer><a href="../">All field notes</a><a href="../feed.xml">RSS</a></footer>
+</main></body></html>

@@ -1,5 +1,16 @@
 [
   {
+    "slug": "jupiter-tides",
+    "title": "I gave Jupiter a straight path and got its mass back",
+    "date": "2027-01-01",
+    "categories": [
+      "Field notes",
+      "Datasets"
+    ],
+    "series": "Preprint field notes",
+    "summary": "With five simulated gravity readings along Jupiter’s orbit and one part per million of noise, I recovered the injected mass to within 1% in 54 of 512 trials. I moved the readings from one day apart to fourteen days apart. The count went up to 410."
+  },
+  {
     "slug": "roman-neighbor-test",
     "date": "2026-12-31",
     "title": "What survived a zero-flag cut in eight Roman visits?",
