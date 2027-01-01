@@ -17,6 +17,16 @@
       <description>With five simulated gravity readings along Jupiter’s orbit and one part per million of noise, I recovered the injected mass to within 1% in 54 of 512 trials. I moved the readings from one day apart to fourteen days apart. The count went up to 410.</description>
     </item>
     <item>
+      <title>What survived a zero-flag cut in eight Roman visits?</title>
+      <link>https://ejoliet.github.io/blog/roman-neighbor-test/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/roman-neighbor-test/</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Roman</category>
+      <category>Datasets</category>
+      <category>Field notes</category>
+      <description>I started with 1,581,044 catalog rows and ended up with 182 matched pairs. Changing one image-flag rule gave me 7,046 pairs and a different estimate of the extra scatter near a neighbor.</description>
+    </item>
+    <item>
       <title>How much of the original sky survives 1,000 graph shuffles?</title>
       <link>https://ejoliet.github.io/blog/sky-graph-shuffles/</link>
       <guid isPermaLink="true">https://ejoliet.github.io/blog/sky-graph-shuffles/</guid>

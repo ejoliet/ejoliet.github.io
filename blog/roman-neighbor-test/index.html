@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What survived a zero-flag cut in eight Roman visits? · Roman field notes</title>
+<meta name="description" content="I started with 1,581,044 catalog rows and ended up with 182 matched pairs. Changing one image-flag rule gave me 7,046 pairs and a different estimate of the extra scatter near a neighbor.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/roman-neighbor-test/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What survived a zero-flag cut in eight Roman visits?">
+<meta property="og:description" content="I started with 1,581,044 catalog rows and ended up with 182 matched pairs. Changing one image-flag rule gave me 7,046 pairs and a different estimate of the extra scatter near a neighbor.">
+<meta property="og:url" content="https://ejoliet.github.io/blog/roman-neighbor-test/">
+<link rel="alternate" type="application/rss+xml" title="Emmanuel Joliet — Blog" href="../feed.xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fdfdf9;color:#172f38;font:19px/1.6 Georgia,serif}
+article{width:min(100% - 36px,700px);margin:3rem auto 5rem}
+header,footer,figcaption,.lab,small{font:16px/1.45 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid #c4d1cd;padding-bottom:1rem}
+a{color:#006555;text-underline-offset:3px}
+h1,h2{line-height:1.1;letter-spacing:-.035em}
+h1{font-size:clamp(36px,7vw,58px);margin:.65em 0 .4em}
+h2{margin-top:1.6em;font-size:1.55em}
+code{font-size:.88em;overflow-wrap:anywhere}
+figure{margin:1.6em 0}svg{width:100%;display:block}figcaption{color:#40565b;margin-top:.7em}
+.lab{border:1px solid #bccac9;padding:clamp(12px,3vw,24px);border-radius:10px;background:white}
+label{display:block;margin:.5rem 0;font-weight:600}
+select{font:inherit;color:inherit;padding:7px 5px;border:1px solid #8da6a2;border-radius:6px;background:white;margin-left:6px;max-width:100%}
+output{display:block}output p{margin:.45em 0}.number{font-weight:650;color:#006555;font-size:1.6em;letter-spacing:-.03em}
+dl{display:grid;grid-template-columns:1fr auto;font-variant-numeric:tabular-nums}
+dd,dt{border-bottom:1px solid #dae3de;padding:.35em 0;margin:0}dd{text-align:right;font-weight:600}
+footer{border-top:1px solid #c4d1cd;margin-top:2rem;color:#40565b}
+</style>
+</head>
+<body><article>
+<header><a href="../">← Roman field notes</a><time datetime="2026-12-31">31 December 2026</time></header>
+<h1>What survived a zero-flag cut in eight Roman visits?</h1>
+<p>I started with 1,581,044 catalog rows and ended up with 182 matched pairs. Changing one image-flag rule gave me 7,046 pairs and a different estimate of the extra scatter near a neighbor.</p>
+<p>I wanted to know whether a star with another detection just over three pixels away would give me less repeatable brightness measurements than a similarly bright star with more room around it.</p>
+<p>I picked the first eight F146 visits on two detectors, WFI01 and WFI02, from Roman’s <a href="https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/high-cadence-time-series-datasets">November 17 checkout of the Large Magellanic Cloud field</a>. The first and last exposures started about 13 minutes apart. Each visit contributes a row for each detection. A million rows can describe far fewer stars.</p>
+<h2>Where the pairs went</h2>
+<p>I required zero image flags and a successful point spread function (PSF) fit on every visit. In the first visit, 18,894 detections passed the first-visit quality cuts. I could follow 2,618 of them through all eight visits.</p>
+<p>Of those, 427 had a neighbor more than three and at most five pixels away. Another 595 had none within ten pixels. The rest fell outside both groups. I wanted each comparison to stay on the same detector, in the same 512-pixel square and in the same tenth of a magnitude. That left <strong>182 pairs</strong>.</p>
+<p>The median scatter was 1.72% of the star’s typical flux in the closer group and 1.51% in the isolated group. That’s a relative difference of 14.2%. I had set a minimum of 500 pairs before calculating this comparison. <strong>The primary test was inconclusive.</strong></p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 360" role="img" aria-labelledby="title desc">
+<title id="title">Excess F146 flux scatter near a neighbor</title>
+<desc id="desc">Dots are relative differences in median scatter. Bars show 95% spatial bootstrap intervals. Both strict samples miss the 500-pair minimum.</desc>
+<rect width="610" height="360" rx="12" fill="#f6f5ee"/>
+<g font-family="Arial,sans-serif" fill="#122d35" font-size="17">
+<text x="18" y="31" font-size="21" font-weight="bold">Extra scatter in the closer group</text>
+<path d="M160 74V298" stroke="#cad5d3" stroke-dasharray="4 3"/>
+<text x="160" y="66" text-anchor="middle">0%</text>
+<path d="M230 74V298" stroke="#cad5d3" stroke-dasharray="4 3"/>
+<text x="230" y="66" text-anchor="middle">5%</text>
+<path d="M300 74V298" stroke="#ad563f" stroke-dasharray="4 3"/>
+<text x="300" y="66" text-anchor="middle">10%</text>
+<path d="M370 74V298" stroke="#cad5d3" stroke-dasharray="4 3"/>
+<text x="370" y="66" text-anchor="middle">15%</text>
+<path d="M440 74V298" stroke="#cad5d3" stroke-dasharray="4 3"/>
+<text x="440" y="66" text-anchor="middle">20%</text>
+<path d="M510 74V298" stroke="#cad5d3" stroke-dasharray="4 3"/>
+<text x="510" y="66" text-anchor="middle">25%</text>
+<path d="M580 74V298" stroke="#cad5d3" stroke-dasharray="4 3"/>
+<text x="580" y="66" text-anchor="middle">30%</text>
+<text x="18" y="94">Strict 0.08″</text>
+<text x="18" y="113" font-size="15">182 pairs</text>
+<path d="M190.03296353727745 96H533.038170003497" stroke="#234d70" stroke-width="4" stroke-linecap="round"/>
+<circle cx="358.1440256083107" cy="96" r="7" fill="#234d70"/>
+<text x="358.1440256083107" y="120" fill="#234d70" text-anchor="middle" font-weight="bold">14.2%</text>
+<text x="18" y="150">Strict 0.04″</text>
+<text x="18" y="169" font-size="15">161 pairs</text>
+<path d="M216.9020114530792 152H550.3849819541091" stroke="#234d70" stroke-width="4" stroke-linecap="round"/>
+<circle cx="362.04860969998737" cy="152" r="7" fill="#234d70"/>
+<text x="362.04860969998737" y="176" fill="#234d70" text-anchor="middle" font-weight="bold">14.4%</text>
+<text x="18" y="206">Relaxed 0.08″</text>
+<text x="18" y="225" font-size="15">7,046 pairs</text>
+<path d="M226.13295766773166 208H287.5178347751174" stroke="#08715f" stroke-width="4" stroke-linecap="round"/>
+<circle cx="256.4913371498525" cy="208" r="7" fill="#08715f"/>
+<text x="256.4913371498525" y="232" fill="#08715f" text-anchor="middle" font-weight="bold">6.9%</text>
+<text x="18" y="262">Relaxed 0.04″</text>
+<text x="18" y="281" font-size="15">6,903 pairs</text>
+<path d="M232.05746058171138 264H291.70362330919966" stroke="#08715f" stroke-width="4" stroke-linecap="round"/>
+<circle cx="261.0982500355582" cy="264" r="7" fill="#08715f"/>
+<text x="261.0982500355582" y="288" fill="#08715f" text-anchor="middle" font-weight="bold">7.2%</text>
+<text x="18" y="337" font-size="16">Bars: 95% spatial intervals. Rust line: 10% practical threshold.</text></g></svg><figcaption>Each dot compares the two groups’ median fractional scatter. The bars show 95% intervals from resampling sky patches on each detector. The two rows per rule differ only in how closely the positions had to agree between visits.</figcaption></figure>
+<h2>What does a nonzero flag cost?</h2>
+<p>In the first WFI01 catalog, only 24,376 of 97,092 rows had zero image flags. Roman’s <a href="https://roman-docs.stsci.edu/data-handbook/wfi-data-levels-and-products/data-quality-information">quality guidance</a> explains why a flagged pixel can still be usable. I repeated the test keeping the two lowest image bits clear and allowing other image bits. I kept the zero PSF flag requirement.</p>
+<div class="lab">
+<label>Image flags <select id="mask"><option value="strict">All bits clear</option><option value="relaxed">Lowest two bits clear</option></select></label>
+<label>Match radius <select id="radius"><option>0.08″</option><option>0.04″</option></select></label>
+<output id="result" aria-live="polite"></output>
+<noscript>See the four comparisons above and the linked results below.</noscript>
+</div>
+<p>With the relaxed rule the closer group showed <strong>6.9% more scatter</strong> (95% interval 4.7–9.1%). Halving the matching radius changed that to 7.2%. The result stayed below the 10% difference I had chosen as practically interesting.</p>
+<p>It would be easy to say that flagged pixels halved the effect. But the rule also changed which stars survived and who their controls were. The two samples answer different questions.</p>
+<h2>Two distance units in one catalog</h2>
+<p>The catalog’s <code>nn_distance</code> is in arcseconds. I wanted pixels, so I recomputed distances from all finite first-visit centroids before filtering. Otherwise I could throw away a neighbor for having a bad measurement and then count the remaining star as isolated.</p>
+<p>On the same 7,046 pairs, replacing PSF flux with flux in a 0.2-arcsecond aperture gave a 17.1% excess. That comparison is exploratory. I selected and paired the stars using PSF measurements, so it can’t tell me which method to use for a new sample.</p>
+<p>My next check would use the November 29–30 observations separately. These eight visits share observing conditions. Blending can change the brightness I matched on, faint neighbors can go undetected, and a variable star can add scatter. I wouldn’t turn three pixels into a survey-wide rule from this test.</p>
+<h2>Reproduce the comparison</h2>
+<p>For each star I multiplied the median absolute deviation of its eight fluxes by 1.4826 and divided by its median flux. I compared the medians of those values in the two groups. I resampled whole matched tiles within each detector 2,000 times. The intervals describe spatial variation in this sample. They don’t include variation between observing runs.</p>
+<p>This follow-up uses a newly specified sample. I knew the direction of an earlier exploratory result when I chose the test. I required 500 pairs, 30 occupied tiles, at least 10% excess and an interval excluding zero. Only the strict 0.08″ comparison was primary.</p>
+<p><a href="code/README.md">Run the analysis with uv</a> · <a href="https://github.com/ejoliet/ejoliet.github.io/tree/master/blog/roman-neighbor-test/code">Source files</a> · <a href="code/inputs.sha256">Input checksums</a> · <a href="code/results/visits.csv">Visit counts</a> · <a href="code/results/counts.json">Selection counts</a> · <a href="code/results/results.json">All estimates</a></p>
+<footer><p>NASA’s Nancy Grace Roman Space Telescope, commissioning program 1018, CAR-166.0. The <a href="https://stpubdata.s3.amazonaws.com/?list-type=2&amp;prefix=roman/public/1018/L4/">public L4 directory</a> holds the single-exposure catalogs used here (pipeline 1.2.0, product type l2). Data obtained from the Mikulski Archive for Space Telescopes at the Space Telescope Science Institute, operated by the Association of Universities for Research in Astronomy under NASA contract NAS5-26555. <a href="https://roman-docs.stsci.edu/roman-acknowledgements-and-citation-guidelines">Roman citation guidance</a>.</p></footer>
+</article>
+<script>
+const data={
+  "strict-0.08": {
+    "cuts": [
+      {
+        "det": 1,
+        "ref": 11113,
+        "within": 1653,
+        "unique": 1653,
+        "clean": 1653,
+        "near": 272,
+        "far": 345,
+        "pairs": 121
+      },
+      {
+        "det": 2,
+        "ref": 7781,
+        "within": 965,
+        "unique": 965,
+        "clean": 965,
+        "near": 155,
+        "far": 250,
+        "pairs": 61
+      }
+    ],
+    "n": 182,
+    "blocks": 89,
+    "near_pct": 1.7195610040512959,
+    "far_pct": 1.5063632357887626,
+    "excess": 14.153144686307906,
+    "ci": [
+      2.1452116812341027,
+      26.645583571678365
+    ],
+    "detectors": [
+      13.876600393484573,
+      12.703334657845788
+    ],
+    "median_abs_dm": 0.025285117108488464,
+    "aperture_n": 182,
+    "aperture_excess": 6.01243614485345
+  },
+  "strict-0.04": {
+    "cuts": [
+      {
+        "det": 1,
+        "ref": 11113,
+        "within": 1539,
+        "unique": 1539,
+        "clean": 1539,
+        "near": 258,
+        "far": 315,
+        "pairs": 110
+      },
+      {
+        "det": 2,
+        "ref": 7781,
+        "within": 872,
+        "unique": 872,
+        "clean": 872,
+        "near": 136,
+        "far": 222,
+        "pairs": 51
+      }
+    ],
+    "n": 161,
+    "blocks": 83,
+    "near_pct": 1.6779344854646303,
+    "far_pct": 1.4663152325261812,
+    "excess": 14.432043549999097,
+    "ci": [
+      4.0644293895056585,
+      27.88464156815065
+    ],
+    "detectors": [
+      17.27712116586464,
+      11.023234121174807
+    ],
+    "median_abs_dm": 0.025441454496750282,
+    "aperture_n": 161,
+    "aperture_excess": 5.76105640420157
+  },
+  "relaxed-0.08": {
+    "cuts": [
+      {
+        "det": 1,
+        "ref": 54503,
+        "within": 35957,
+        "unique": 35957,
+        "clean": 35957,
+        "near": 4741,
+        "far": 7123,
+        "pairs": 3552
+      },
+      {
+        "det": 2,
+        "ref": 50226,
+        "within": 34973,
+        "unique": 34973,
+        "clean": 34973,
+        "near": 4157,
+        "far": 8328,
+        "pairs": 3494
+      }
+    ],
+    "n": 7046,
+    "blocks": 128,
+    "near_pct": 1.4873364415307782,
+    "far_pct": 1.3914353972197966,
+    "excess": 6.892238367846604,
+    "ci": [
+      4.7237826905522615,
+      9.108416769651242
+    ],
+    "detectors": [
+      6.997096939301106,
+      6.634805304938762
+    ],
+    "median_abs_dm": 0.017656448063977592,
+    "aperture_n": 7046,
+    "aperture_excess": 17.08613099249776
+  },
+  "relaxed-0.04": {
+    "cuts": [
+      {
+        "det": 1,
+        "ref": 54503,
+        "within": 35345,
+        "unique": 35345,
+        "clean": 35345,
+        "near": 4667,
+        "far": 6978,
+        "pairs": 3479
+      },
+      {
+        "det": 2,
+        "ref": 50226,
+        "within": 34442,
+        "unique": 34442,
+        "clean": 34442,
+        "near": 4093,
+        "far": 8188,
+        "pairs": 3424
+      }
+    ],
+    "n": 6903,
+    "blocks": 128,
+    "near_pct": 1.4728322082553156,
+    "far_pct": 1.3736376626304092,
+    "excess": 7.221303573968441,
+    "ci": [
+      5.146961470122241,
+      9.407401664942835
+    ],
+    "detectors": [
+      7.188918653540166,
+      6.861251169002824
+    ],
+    "median_abs_dm": 0.017760593432285532,
+    "aperture_n": 6903,
+    "aperture_excess": 16.473494431918212
+  }
+}, counts={
+  "rows": 1581044,
+  "bytes": 716042261,
+  "visits": 8,
+  "files": 16,
+  "elapsed_between_starts_s": 801.973,
+  "strict-0.08": {
+    "ref": 18894,
+    "within": 2618,
+    "unique": 2618,
+    "clean": 2618,
+    "near": 427,
+    "far": 595,
+    "pairs": 182
+  },
+  "strict-0.04": {
+    "ref": 18894,
+    "within": 2411,
+    "unique": 2411,
+    "clean": 2411,
+    "near": 394,
+    "far": 537,
+    "pairs": 161
+  },
+  "relaxed-0.08": {
+    "ref": 104729,
+    "within": 70930,
+    "unique": 70930,
+    "clean": 70930,
+    "near": 8898,
+    "far": 15451,
+    "pairs": 7046
+  },
+  "relaxed-0.04": {
+    "ref": 104729,
+    "within": 69787,
+    "unique": 69787,
+    "clean": 69787,
+    "near": 8760,
+    "far": 15166,
+    "pairs": 6903
+  }
+};
+const mask=document.querySelector('#mask'),radius=document.querySelector('#radius');
+function update(){
+ const key=mask.value+'-'+radius.value.slice(0,-1), v=data[key], c=counts[key];
+ const rows=[['First visit',c.ref],['All eight visits',c.clean],['Closer group',c.near],['Isolated group',c.far],['Matched pairs',v.n],['Occupied tiles',v.blocks]];
+ document.querySelector('#result').innerHTML='<dl>'+rows.map(([name,n])=>'<dt>'+name+'</dt><dd>'+n.toLocaleString('en-US')+'</dd>').join('')+'</dl><p class="number">'+v.excess.toFixed(1)+'% more scatter</p><p>95% interval '+v.ci.map(x=>x.toFixed(1)+'%').join(' to ')+'</p><p>Median scatter of '+v.near_pct.toFixed(3)+'% versus '+v.far_pct.toFixed(3)+'% of flux.</p><p>'+(mask.value==='relaxed'?'Sensitivity check only. The sample changes with the flag rule.':'Below the 500-pair minimum.')+'</p>';
+}
+mask.onchange=radius.onchange=update;update();
+</script></body></html>
