@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 394" role="img" aria-labelledby="fig-title fig-desc">
+<title id="fig-title">Extra scatter with a neighbor, strict selection</title>
+<desc id="fig-desc">Spatial intervals for five eight-visit samples. The first has only 182 pairs. The first post-dryout estimate is 9.6 percent. Later estimates exceed ten percent.</desc>
+<rect width="570" height="394" fill="#f4f6f2" rx="12"/>
+<g font-family="Arial,sans-serif" fill="#183941" font-size="17">
+<text x="16" y="31" font-size="21" font-weight="bold">Extra scatter near a neighbor</text>
+<path d="M142 72V350" stroke="#c4d3d0" stroke-width="1" stroke-dasharray="4 3"/><text x="142" y="60" text-anchor="middle">0%</text>
+<path d="M202 72V350" stroke="#c4d3d0" stroke-width="1" stroke-dasharray="4 3"/><text x="202" y="60" text-anchor="middle">5%</text>
+<path d="M262 72V350" stroke="#a94727" stroke-width="2" stroke-dasharray="4 3"/><text x="262" y="60" text-anchor="middle">10%</text>
+<path d="M322 72V350" stroke="#c4d3d0" stroke-width="1" stroke-dasharray="4 3"/><text x="322" y="60" text-anchor="middle">15%</text>
+<path d="M382 72V350" stroke="#c4d3d0" stroke-width="1" stroke-dasharray="4 3"/><text x="382" y="60" text-anchor="middle">20%</text>
+<path d="M442 72V350" stroke="#c4d3d0" stroke-width="1" stroke-dasharray="4 3"/><text x="442" y="60" text-anchor="middle">25%</text>
+<path d="M502 72V350" stroke="#c4d3d0" stroke-width="1" stroke-dasharray="4 3"/><text x="502" y="60" text-anchor="middle">30%</text>
+<text x="15" y="92" font-weight="bold">Nov 17</text>
+<text x="15" y="111" font-size="16">182 pairs</text>
+<path d="M167.74 92H461.75" stroke="#536475" stroke-linecap="round" stroke-width="5"/>
+<circle cx="311.84" cy="92" r="7" fill="#536475"/>
+<text x="311.84" y="116" font-weight="bold" fill="#536475" text-anchor="middle">14.2%</text>
+<text x="15" y="148" font-weight="bold">Nov 29</text>
+<text x="15" y="167" font-size="16">4,974 pairs</text>
+<path d="M222.32 148H289.33" stroke="#006759" stroke-linecap="round" stroke-width="5"/>
+<circle cx="256.80" cy="148" r="7" fill="#006759"/>
+<text x="256.80" y="172" font-weight="bold" fill="#006759" text-anchor="middle">9.6%</text>
+<text x="15" y="204" font-weight="bold">Nov 30 · 06h</text>
+<text x="15" y="223" font-size="16">5,585 pairs</text>
+<path d="M232.29 204H292.73" stroke="#006759" stroke-linecap="round" stroke-width="5"/>
+<circle cx="263.37" cy="204" r="7" fill="#006759"/>
+<text x="263.37" y="228" font-weight="bold" fill="#006759" text-anchor="middle">10.1%</text>
+<text x="15" y="260" font-weight="bold">Nov 30 · 13h</text>
+<text x="15" y="279" font-size="16">5,483 pairs</text>
+<path d="M260.31 260H322.32" stroke="#006759" stroke-linecap="round" stroke-width="5"/>
+<circle cx="291.04" cy="260" r="7" fill="#006759"/>
+<text x="291.04" y="284" font-weight="bold" fill="#006759" text-anchor="middle">12.4%</text>
+<text x="15" y="316" font-weight="bold">Consecutive</text>
+<text x="15" y="335" font-size="16">4,815 pairs</text>
+<path d="M271.64 316H327.77" stroke="#484690" stroke-linecap="round" stroke-width="5"/>
+<circle cx="300.40" cy="316" r="7" fill="#484690"/>
+<text x="300.40" y="340" font-weight="bold" fill="#484690" text-anchor="middle">13.2%</text>
+<text x="15" y="376" font-size="16">Bars show 95% spatial intervals. The dashed rust line marks 10%.</text></g></svg>

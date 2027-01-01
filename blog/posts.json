@@ -1,5 +1,17 @@
 [
   {
+    "slug": "roman-dryout",
+    "date": "2027-01-01",
+    "title": "The same Roman cuts gave me 182 pairs, then 4,974",
+    "categories": [
+      "Roman",
+      "Datasets",
+      "Field notes"
+    ],
+    "series": "Roman field notes",
+    "summary": "Only 22 of the original 182 pairs survived both dates. I loosened one flag rule and followed 1,785 pairs. Both groups showed about a third less scatter, but the gap between them was harder to pin down."
+  },
+  {
     "slug": "jupiter-tides",
     "title": "I gave Jupiter a straight path and got its mass back",
     "date": "2027-01-01",
