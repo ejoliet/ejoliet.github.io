@@ -1,5 +1,17 @@
 [
   {
+    "slug": "roman-neighbor-test",
+    "date": "2026-12-31",
+    "title": "What survived a zero-flag cut in eight Roman visits?",
+    "categories": [
+      "Roman",
+      "Datasets",
+      "Field notes"
+    ],
+    "series": "Roman field notes",
+    "summary": "I started with 1,581,044 catalog rows and ended up with 182 matched pairs. Changing one image-flag rule gave me 7,046 pairs and a different estimate of the extra scatter near a neighbor."
+  },
+  {
     "slug": "moving-object-subtraction",
     "title": "The star subtraction was eating the moving object",
     "date": "2026-12-28",

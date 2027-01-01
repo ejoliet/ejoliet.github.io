@@ -1,0 +1,43 @@
+{
+  "rows": 1581044,
+  "bytes": 716042261,
+  "visits": 8,
+  "files": 16,
+  "elapsed_between_starts_s": 801.973,
+  "strict-0.08": {
+    "ref": 18894,
+    "within": 2618,
+    "unique": 2618,
+    "clean": 2618,
+    "near": 427,
+    "far": 595,
+    "pairs": 182
+  },
+  "strict-0.04": {
+    "ref": 18894,
+    "within": 2411,
+    "unique": 2411,
+    "clean": 2411,
+    "near": 394,
+    "far": 537,
+    "pairs": 161
+  },
+  "relaxed-0.08": {
+    "ref": 104729,
+    "within": 70930,
+    "unique": 70930,
+    "clean": 70930,
+    "near": 8898,
+    "far": 15451,
+    "pairs": 7046
+  },
+  "relaxed-0.04": {
+    "ref": 104729,
+    "within": 69787,
+    "unique": 69787,
+    "clean": 69787,
+    "near": 8760,
+    "far": 15166,
+    "pairs": 6903
+  }
+}
