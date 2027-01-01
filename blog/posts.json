@@ -79,6 +79,18 @@
       "Datasets",
       "Field notes"
     ],
+    "date": "2026-12-21",
+    "series": "Roman field notes",
+    "slug": "roman-catalog-benchmark",
+    "summary": "DuckDB-Wasm returned the same 74,587 detections and flag decisions as four local workflows. Its median warm query took 1.62 seconds in Chromium.",
+    "title": "Can a browser check half a million Roman detections?"
+  },
+  {
+    "categories": [
+      "Roman",
+      "Datasets",
+      "Field notes"
+    ],
     "date": "2026-12-20",
     "series": "Roman field notes",
     "slug": "roman-lmc-1006",
