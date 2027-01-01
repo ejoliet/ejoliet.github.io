@@ -25,6 +25,15 @@
 (function () {
   "use strict";
 
+  // Older demo builds still reference this shared script. Never render checkout there.
+  var host = window.location.hostname.toLowerCase();
+  var path = window.location.pathname.toLowerCase();
+  if (host === "warroom.626733.xyz" || host === "wallcast.626733.xyz" ||
+      (host === "ejoliet.github.io" && /^\/(warroom|wallcast)(\/|$)/.test(path)) ||
+      (/(^|\.)app-shelf-tools-web\.pages\.dev$/.test(host) && /^\/warroom(\/|$)/.test(path))) {
+    return;
+  }
+
   var DEFAULTS = {
     link: "https://donate.stripe.com/6oU00j9Ta2V5fXC35d2VG00", // AIDEV-CONFIG: Payment Link
     label: "\u2665 Donate \u2013 support development",

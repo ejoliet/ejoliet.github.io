@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A sharper bound saved one filter step in eight cases · Emmanuel Joliet</title>
+<meta name="description" content="I tested 30 small matrix filters. A tighter bound saved one step in eight cases. Eight others never reached the tolerance under either bound within 32 steps.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/filter-stability/">
+<meta property="og:title" content="A sharper bound saved one filter step in eight cases">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ejoliet.github.io/blog/filter-stability/">
+<meta property="og:description" content="I tested 30 small matrix filters. A tighter bound saved one step in eight cases. Eight others never reached the tolerance under either bound within 32 steps.">
+<link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Emmanuel Joliet — Blog">
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#fcfbf7;--ink:#182e3b;--accent:#00677b;--muted:#415e6b;--rule:#a5b6b7;--chip:#eef3f1}
+@media (prefers-color-scheme:dark){:root{--bg:#10181d;--ink:#e6ecec;--accent:#6fc3d4;--muted:#a7b8bd;--rule:#3a4a50;--chip:#1a262c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,2.2vw,20px)/1.58 Georgia,serif}
+main{width:min(715px,90vw);margin:0 auto;padding:42px 0 70px}
+header,footer,.meta,.filters{font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--accent);letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+header{padding-bottom:15px;border-bottom:2px solid}
+footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
+header a,footer a{color:inherit;text-decoration:none}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{margin:34px 0 8px;font-size:clamp(38px,6vw,60px);line-height:1.05;font-weight:500;letter-spacing:-.04em}
+.lede{color:var(--accent);font-style:italic;margin:0 0 30px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 34px}
+.filters button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:35px}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+article{padding:22px 0;border-top:1px solid var(--rule)}
+article h2{margin:0 0 6px;font-size:1.45em;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+article h2 a{color:inherit;text-decoration:none}
+article h2 a:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.meta a{color:var(--accent)}
+.summary{margin:0;color:var(--ink)}
+.empty{color:var(--muted);font-style:italic}
+@media(max-width:540px){header,footer{font-size:10px}main{padding-top:22px}}
+
+h1{font-size:clamp(39px,5.8vw,56px)}h2{font:500 1.65em/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.45em 0 .5em}code,pre{font: .84em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+pre{padding:17px 18px;background:#102e35;color:#d7f5e7;white-space:pre-wrap;border-left:4px solid #6cd0ac;border-radius:3px}pre code{font:inherit}p code{color:var(--accent)}figure{margin:30px 0;padding:22px 0 25px;border-block:1px solid var(--rule);font:14px system-ui,sans-serif}figure div{display:grid;grid-template-columns:52px 1fr;align-items:center;margin:9px 0}figure strong{font:600 15px ui-monospace,monospace}figure span{padding:5px 0;position:relative}figure span:after{content:"";display:block;height:6px;margin-top:7px;background:linear-gradient(to right,var(--accent) var(--w),var(--chip) var(--w))}
+figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px}.run{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 14px system-ui,sans-serif}.run a:first-child{background:var(--accent);color:var(--bg);text-decoration:none;padding:13px 16px;border-radius:4px}.meta{margin-top:17px}.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}button{cursor:pointer;background:var(--chip);border:1px solid var(--rule);padding:9px 14px;color:var(--accent);border-radius:4px;font:600 14px system-ui,sans-serif}header,footer{flex-wrap:wrap}
+
+h1{overflow-wrap:anywhere;text-wrap:balance}h2{text-wrap:balance}
+table{font:14px/1.5 system-ui,sans-serif;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top}
+th{background:var(--chip);text-wrap:balance}td:first-child{font-weight:550}
+.scroll{max-width:100%;overflow-x:auto;margin:1.35em 0}
+.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}
+.series{margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:520px){h1{font-size:36px}table{font-size:12px}td,th{padding:8px 5px;overflow-wrap:anywhere}.run{gap:16px}}
+</style></head>
+<body><main>
+<header><a href="../">← Emmanuel Joliet</a><time datetime="2026-12-28">28 December 2026</time></header>
+<p class="meta"><a href="../preprint-field-notes/">Preprint field notes</a> · 4 of 5</p>
+<h1>A sharper bound saved one filter step in eight cases</h1>
+<p>I tested 30 small matrix filters. Switching from the previous general bound to the proposed sharper one saved a single step in eight cases. In another eight, neither bound got below the tolerance within 32 steps.</p>
+<p><a href="https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/A-direct-proof-of-the-complete-Crouzeix-inequality-September-26-2026/paper.pdf">OpenAI’s matrix-valued Crouzeix preprint</a> gives a factor of 2 where the earlier general Crouzeix–Palencia bound used 1 + √2. That makes the upper bound 17.16% smaller for the same polynomial and numerical range. I wanted to see whether the difference changed a stopping decision.</p>
+<h2>Building a test with an exact answer</h2>
+<p>I estimated the noise of each pixel in <a href="https://github.com/lightkurve/lightkurve/blob/f762d52b09f0e928b691e4a5700dcb849fcbcb27/tests/data/test-tpf-kplr-tabby-100-cadences.fits">78 Kepler frames</a> using median absolute deviations with a floor of one. Each of ten rows supplied eleven weights. I built a synthetic nearest-neighbor matrix with spectral radius 0.75 and rescaled its entries by the ratio of neighboring noise levels raised to a power α. This is a diagonal similarity, so the eigenvalues stay fixed.</p>
+<p>The two-channel filter is P(z) = B z^k + C z^(k+1). The two coefficient matrices in the code have nonnegative entries and do not commute. I measured the largest singular value of P[A] directly for k from 1 to 32.</p>
+<p>For this nonnegative matrix A, the largest eigenvalue w of (A + Aᵀ)/2 bounds the absolute value of every point in its numerical range. This follows by replacing each vector component with its absolute value in the quadratic form. A real maximizing vector attains w. Entrywise positivity then makes the maximum of the filter norm equal to the norm of P(w). No boundary sampling is needed.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Noise exponent</th>
+<th style="text-align: right;">Rows reaching 0.01 directly</th>
+<th style="text-align: right;">Rows certified by both bounds</th>
+<th style="text-align: right;">Rows saving one step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>0.25</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the strongest rescaling, evaluating only at the eigenvalues understated the actual norm by as much as 5.33 times. All 960 evaluations respected the proposed bound. That checks the implementation on these examples. It cannot verify a universal theorem.</p>
+<p>For this synthetic filter, scaling the variables mattered more than sharpening the constant. I’d measure the numerical range before committing to an iteration budget. Real Roman detector coupling and its noise model still have to be measured separately.</p>
+<p>Run <code>uv run studies.py</code>. See <code>bound()</code> and <code>results/bounds.csv</code>. The thresholds refer to individual filter norms, with no claim about every later step.</p>
+<div class="run"><a href="../preprint-field-notes/code/Preprint-Studies.zip" download>Download the studies</a>
+<a href="code/README.md">Run instructions</a><a href="code/bounds.csv" download>Results (CSV)</a></div>
+<p class="fine">I used an AI assistant to write and run the code for this exploratory study. The <a href="../preprint-field-notes/#method">series notes</a> describe the selection and the datasets.</p>
+<p class="series"><a href="../preprint-field-notes/">Browse all five studies and search the paper catalogue →</a></p>
+<footer><a href="../">All field notes</a><a href="../feed.xml">RSS</a></footer>
+</main></body></html>

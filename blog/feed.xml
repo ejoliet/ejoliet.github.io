@@ -6,7 +6,60 @@
     <description>Field notes on datasets, tools and things measured rather than assumed.</description>
     <language>en</language>
     <atom:link href="https://ejoliet.github.io/blog/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sat, 26 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>How much of the original sky survives 1,000 graph shuffles?</title>
+      <link>https://ejoliet.github.io/blog/sky-graph-shuffles/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/sky-graph-shuffles/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Field notes</category>
+      <category>Datasets</category>
+      <description>After 1,000 proposals one sampler kept a median of 68 of the original 72 edges. The other kept 8.5. Both preserved every star’s degree.</description>
+    </item>
+    <item>
+      <title>The star subtraction was eating the moving object</title>
+      <link>https://ejoliet.github.io/blog/moving-object-subtraction/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/moving-object-subtraction/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Field notes</category>
+      <category>Datasets</category>
+      <description>Changing the background estimate took me from 11 to 19 correct localizations on the same 128 artificial paths through Kepler images.</description>
+    </item>
+    <item>
+      <title>Would I rewrite a Fourier transform for this exponent?</title>
+      <link>https://ejoliet.github.io/blog/fourier-exponents/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/fourier-exponents/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Field notes</category>
+      <description>At a billion inputs, a 2% overhead erased every gain in my comparison of the leading terms for three algorithms.</description>
+    </item>
+    <item>
+      <title>A sharper bound saved one filter step in eight cases</title>
+      <link>https://ejoliet.github.io/blog/filter-stability/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/filter-stability/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Field notes</category>
+      <category>Datasets</category>
+      <description>I tested 30 small matrix filters. A tighter bound saved one step in eight cases. Eight others never reached the tolerance under either bound within 32 steps.</description>
+    </item>
+    <item>
+      <title>Two ways to shuffle 702 exoplanets</title>
+      <link>https://ejoliet.github.io/blog/exoplanet-shuffles/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/exoplanet-shuffles/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Field notes</category>
+      <category>Datasets</category>
+      <description>I got a probability of 0.268 on my first calculation and 0.000000283 on the second. Both kept the same yearly discovery totals and the same totals by discovery method.</description>
+    </item>
+    <item>
+      <title>I tested 1,000 Python READMEs and installed uv six times</title>
+      <link>https://ejoliet.github.io/blog/readmerace/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/readmerace/</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Field notes</category>
+      <category>Datasets</category>
+      <description>I got 220 successful installs. Six of them had installed the same prerequisite. Then I tried importing Keras.</description>
+    </item>
     <item>
       <title>What I missed in the first 44 comments on Hacker News</title>
       <link>https://ejoliet.github.io/blog/threadlens/</link>
@@ -24,6 +77,16 @@
       <category>Field notes</category>
       <category>Datasets</category>
       <description>I simulated three pushes to the same branch, A, B and C. A deployed, B deployed, and C&#x27;s deploy job never ran. I built RaceCheck in Blood and ran it over 7,609 workflow files from 1,000 open-source repositories.</description>
+    </item>
+    <item>
+      <title>Can a browser check half a million Roman detections?</title>
+      <link>https://ejoliet.github.io/blog/roman-catalog-benchmark/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/roman-catalog-benchmark/</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Roman</category>
+      <category>Datasets</category>
+      <category>Field notes</category>
+      <description>DuckDB-Wasm returned the same 74,587 detections and flag decisions as four local workflows. Its median warm query took 1.62 seconds in Chromium.</description>
     </item>
     <item>
       <title>When a longer wait gives a better Roman color</title>

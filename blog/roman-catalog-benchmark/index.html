@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can a browser check half a million Roman detections? · Roman field notes</title>
+<meta name="description" content="DuckDB-Wasm returned the same 74,587 detections and flag decisions as four local workflows. Its median warm query took 1.62 seconds in Chromium.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/roman-catalog-benchmark/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Can a browser check half a million Roman detections?">
+<meta property="og:description" content="DuckDB-Wasm returned the same 74,587 detections and flag decisions as four local workflows. Its median warm query took 1.62 seconds in Chromium.">
+<meta property="og:url" content="https://ejoliet.github.io/blog/roman-catalog-benchmark/">
+<meta property="og:image" content="https://ejoliet.github.io/blog/roman-catalog-benchmark/code/results/benchmark.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="Emmanuel Joliet — Blog" href="../feed.xml">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162f3e;--sea:#006c69;--rust:#aa431e;--muted:#425f68;--rule:#c4ceca}
+body{background:#fcfbf7;color:var(--ink);margin:0;font:clamp(18px,2.3vw,21px)/1.57 Georgia,serif}
+article{margin:auto;width:min(91vw,715px);padding:40px 0 65px}
+header,footer,.widget,h2,article>h2:last-of-type~p{font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:700;color:var(--sea)}
+header{border-bottom:2px solid}footer{border-top:1px solid var(--rule);margin-top:35px}
+header a{text-decoration:none}header a:hover{text-decoration:underline}
+h1{margin:34px 0 26px;font-size:clamp(41px,6.5vw,66px);line-height:1.025;letter-spacing:-.042em;font-weight:500;text-wrap:balance}
+p{margin:.95em 0}h1+p+p{color:var(--sea);font-size:1.12em}
+h2{font-size:1.23em;letter-spacing:-.032em;line-height:1.25;margin:1.8em 0 .55em}
+a{color:var(--sea);text-underline-offset:.16em}code{font-size:.79em;overflow-wrap:anywhere}
+.widget{font-size:15px;line-height:1.45;margin:32px 0;padding:19px 0 12px;border-block:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.widget h3{font-size:18px;line-height:1.3;margin:0 0 13px;letter-spacing:-.02em}
+.controls{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:19px}
+button{font:600 14px system-ui;padding:8px 13px;cursor:pointer;border:1px solid #adbdb9;border-radius:5px;background:transparent;color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.widget p{font-size:14px;margin:15px 0 4px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;text-align:right}
+td,th{padding:9px 0;border-bottom:1px solid #e1e6e4}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600}thead th{color:var(--muted);font-size:13px}
+tfoot th,tfoot td{font-weight:700;color:var(--sea);border:0}
+.row{display:grid;grid-template-columns:166px 1fr 105px;align-items:center;gap:9px;min-height:48px;font-weight:600;color:var(--ink)}
+.track{position:relative;background:#e1e8e6;height:9px}
+.bar{background:var(--sea);height:100%}.row:last-child .bar{background:var(--rust)}
+.range{height:2px;background:var(--ink);position:absolute;top:3px}
+.range:before,.range:after{content:'';height:15px;width:2px;background:var(--ink);position:absolute;top:-6px}.range:after{right:0}
+.num{text-align:right}#bars{margin-top:6px}
+article>h2:last-of-type~p{font-size:15px;line-height:1.6;color:var(--muted)}
+@media(max-width:610px){article{padding-top:16px}.widget{font-size:14px}header,footer{font-size:10px}button{font-size:13px;padding:8px 10px}.row{grid-template-columns:1fr auto;gap:7px;margin-bottom:15px}.track{grid-column:1/3;grid-row:2}.num{grid-column:2;grid-row:1}.widget h3{font-size:17px}}
+@media print{.controls{display:none}.widget{break-inside:avoid}body{font-size:13pt}.bar{print-color-adjust:exact}}
+</style>
+</head>
+<body><article>
+<header><a href="../">← Roman field notes</a><time datetime="2026-12-21">21 December 2026</time></header>
+<h1 id="can-a-browser-check-half-a-million-roman-detections">Can a browser check half a million Roman detections?</h1>
+<p>I wanted to send someone a small patch of Roman sky and let them check my selection without setting up a database server. The hard part was deciding what would count as the same answer. Two tools can give you the same total while quietly disagreeing about which stars made the cut.</p>
+<p><strong>DuckDB-Wasm returned the same 74,587 detections and flag decisions as four local workflows. Its median warm query took 1.62 seconds in Chromium.</strong></p>
+<p>I checked the identities against the original catalogs too. That second check matters. All five approaches could have inherited the same mistake from my smaller copy.</p>
+<h2 id="what-survived-the-cut">What survived the cut?</h2>
+<p>I used four single-exposure catalogs from <a href="https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/photometric-and-astrometric-performance-datasets">Roman commissioning program 1006</a>. They cover two pointings in the bar of the Large Magellanic Cloud, each observed in F062 and F146 on detector WFI01. This is the same sample I used to <a href="../roman-lmc-1006/">look at the time between filters</a>.</p>
+<p>Around each pointing I picked a circle with a radius of 90 arcseconds. For every detection inside either circle I kept its exposure, its catalog label and the answer to one question. Were all four flag columns zero?</p>
+<p><strong>48,842 of 74,587 detections passed (65.48%).</strong> Halving the radius gave 12,107 of 18,526 (65.35%). The fraction barely moved. These are nested samples, so the smaller circles are a sensitivity check, not an independent replication.</p>
+<section class="widget">
+<h3 id="selection">Radius per circle · 90 arcseconds</h3>
+<div class="controls" role="group" aria-label="Circle radius">
+<button data-radius="90" aria-pressed="true">90 arcsec</button>
+<button data-radius="45" aria-pressed="false">45 arcsec</button>
+</div>
+<table id="sample" aria-live="polite" aria-labelledby="selection"><thead><tr><th>Field · filter</th><th>Inside</th><th>All zero</th><th>Share</th></tr></thead><tbody><tr><th scope="row">A · F062</th><td>22,107</td><td>14,123</td><td>63.88%</td></tr><tr><th scope="row">A · F146</th><td>14,401</td><td>9,501</td><td>65.97%</td></tr><tr><th scope="row">B · F062</th><td>21,656</td><td>14,336</td><td>66.20%</td></tr><tr><th scope="row">B · F146</th><td>16,423</td><td>10,882</td><td>66.26%</td></tr></tbody><tfoot><tr><th scope="row">Total</th><td>74,587</td><td>48,842</td><td>65.48%</td></tr></tfoot></table>
+<p>A and B are separate sky regions. Each row represents one exposure. Toggle the radius to see how the sample changes.</p>
+</section>
+
+<p>I used a deliberately strict rule on <code>warning_flags</code>, <code>image_flags</code>, <code>image_flags2</code> and <code>psf_flags</code>. It would exclude 25,745 rows from the larger sample. Before discarding them, I’d inspect which bits matter for the measurement I want to make. A nonzero flag alone doesn’t tell me a star is unusable. The same star can also appear in more than one exposure.</p>
+<h2 id="the-file-i-would-share">The file I would share</h2>
+<p>The four catalog files total <strong>260.10 MB</strong>. I kept all 573,754 rows, selected the coordinates, label and flags, added an exposure index, and wrote one compressed Parquet file. It came to <strong>12.02 MB</strong>. That smaller file still lets a reader move the circles or change the flag rule. It can’t answer a question about flux without going back to the original catalogs.</p>
+<p>I gave that file to native DuckDB, Python and the browser. I registered it in an Apache Iceberg table without copying the data. For LSDB I also built a sky-partitioned copy so it could skip unrelated regions.</p>
+<h2 id="the-cost-of-asking-twice">The cost of asking twice</h2>
+<section class="widget">
+<h3>One query, five workflows</h3>
+<div class="controls" role="group" aria-label="Benchmark metric">
+<button data-metric="median_ms" aria-pressed="true">Warm median</button>
+<button data-metric="first_ms" aria-pressed="false">First query</button>
+<button data-metric="peak_tree_mib" aria-pressed="false">Peak memory</button>
+</div>
+<div id="bars" aria-live="polite"><table><tr><th>DuckDB</th><td>253.1 ms</td></tr><tr><th>PyIceberg + NumPy</th><td>253.7 ms</td></tr><tr><th>PyArrow + NumPy</th><td>316.9 ms</td></tr><tr><th>LSDB / HATS</th><td>493.0 ms</td></tr><tr><th>DuckDB-Wasm</th><td>1623.1 ms</td></tr></table></div>
+<p id="caption">Median of nine warm runs.</p>
+<p><a href="code/results/stats.csv">Timing and memory table</a> · <a href="code/results/benchmark.png">Plot of individual runs</a></p>
+</section>
+
+<p>For a local script I’d start with DuckDB. Its warm median was 253 ms. The PyIceberg scan followed by NumPy was within a millisecond of that median, and the middle halves of their timings overlapped. I wouldn’t call a winner between them.</p>
+<p><strong>Iceberg gave me a snapshot to check.</strong> I could verify that I was querying the table version created during preparation. With one unpartitioned file there was no opportunity to test how much data a larger lake could skip. The result includes PyIceberg’s Arrow reader and the NumPy calculation. It can’t isolate the overhead of the table format.</p>
+<p><strong>LSDB gave me a spatial index.</strong> Building 19 sky partitions took about 86 seconds in this run. For a single small file I wouldn’t do that just to answer this question. I’d try it again on a much wider survey where the same two circles would touch a tiny fraction of the sky.</p>
+<p><strong>The browser result came with a startup cost.</strong> The test harness spent about 21 seconds bundling the worker, starting Chromium and registering the file. The first query then took 4.75 seconds, including loading the cached Parquet extension. The 1.62-second median describes subsequent queries in that open session.</p>
+<h2 id="how-i-checked-the-answer">How I checked the answer</h2>
+<p>I calculated spherical separations with Astropy directly on the four original catalogs. For each workflow I sorted the returned exposure, label and flag decision, then checked the digest of those triples and the counts in each exposure. All 55 trials matched their corresponding reference, including the smaller circles.</p>
+<p>Each workflow ran separately on the same shared Linux machine with 9.73 GiB of visible memory. The files were on memory-backed storage. I timed the query through materialization of the result arrays, excluding validation and transfer from the browser to the test harness. The native and browser DuckDB builds differ. Fixed run order, caching and host load can all affect the timings.</p>
+<p>This gives me a way to share a reproducible catalog check. It leaves the laptop-versus-cluster question open for a larger experiment with remote storage, network traffic and a measured cluster bill.</p>
+<h2 id="reproduce-the-experiment">Reproduce the experiment</h2>
+<p><a href="code/README.md">Code and instructions</a> · <a href="code/results/trials.csv">Individual timings</a> · <a href="code/results/science.csv">Reference counts</a> · <a href="code/results/benchmark.png">Full figure</a></p>
+<p>The <a href="https://spacetelescope.github.io/roman_notebooks/notebooks/data_discovery_and_access/data_discovery_and_access.html">archive notebook</a> describes Roman source catalog access. The <a href="https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets">commissioning notes</a> explain the observing conditions and calibration limits. The bundle records the input checksums, software versions, <a href="https://docs.lsdb.io/">LSDB</a>, <a href="https://py.iceberg.apache.org/">PyIceberg</a> and <a href="https://duckdb.org/docs/current/clients/wasm/instantiation">DuckDB-Wasm</a> setup.</p>
+<p>This work uses NASA Nancy Grace Roman Space Telescope observations from commissioning program 1006, CAR-138. NASA’s Science Mission Directorate supports Roman. The data come from the Mikulski Archive for Space Telescopes at the Space Telescope Science Institute, operated by the Association of Universities for Research in Astronomy under NASA contract NAS5-26555 for Roman. <a href="https://roman-docs.stsci.edu/roman-acknowledgements-and-citation-guidelines">Roman acknowledgments and citation guidance</a>.</p>
+
+<footer><span>Emmanuel Joliet</span><a href="../feed.xml">RSS feed</a></footer>
+</article>
+<script>
+const evidence={"tables": {"90": "<thead><tr><th>Field \u00b7 filter</th><th>Inside</th><th>All zero</th><th>Share</th></tr></thead><tbody><tr><th scope=\"row\">A \u00b7 F062</th><td>22,107</td><td>14,123</td><td>63.88%</td></tr><tr><th scope=\"row\">A \u00b7 F146</th><td>14,401</td><td>9,501</td><td>65.97%</td></tr><tr><th scope=\"row\">B \u00b7 F062</th><td>21,656</td><td>14,336</td><td>66.20%</td></tr><tr><th scope=\"row\">B \u00b7 F146</th><td>16,423</td><td>10,882</td><td>66.26%</td></tr></tbody><tfoot><tr><th scope=\"row\">Total</th><td>74,587</td><td>48,842</td><td>65.48%</td></tr></tfoot>", "45": "<thead><tr><th>Field \u00b7 filter</th><th>Inside</th><th>All zero</th><th>Share</th></tr></thead><tbody><tr><th scope=\"row\">A \u00b7 F062</th><td>5,505</td><td>3,521</td><td>63.96%</td></tr><tr><th scope=\"row\">A \u00b7 F146</th><td>3,548</td><td>2,330</td><td>65.67%</td></tr><tr><th scope=\"row\">B \u00b7 F062</th><td>5,370</td><td>3,538</td><td>65.88%</td></tr><tr><th scope=\"row\">B \u00b7 F146</th><td>4,103</td><td>2,718</td><td>66.24%</td></tr></tbody><tfoot><tr><th scope=\"row\">Total</th><td>18,526</td><td>12,107</td><td>65.35%</td></tr></tfoot>"}, "series": [{"name": "DuckDB", "first_ms": 433.1823, "warm_n": 9.0, "q1_ms": 228.131, "median_ms": 253.078, "q3_ms": 346.801, "peak_tree_mib": 156.1}, {"name": "PyIceberg + NumPy", "first_ms": 280.6246, "warm_n": 9.0, "q1_ms": 230.152, "median_ms": 253.744, "q3_ms": 342.988, "peak_tree_mib": 293.8}, {"name": "PyArrow + NumPy", "first_ms": 3330.1832, "warm_n": 9.0, "q1_ms": 285.524, "median_ms": 316.879, "q3_ms": 629.344, "peak_tree_mib": 268.8}, {"name": "LSDB / HATS", "first_ms": 5956.1228, "warm_n": 9.0, "q1_ms": 430.285, "median_ms": 493.016, "q3_ms": 539.365, "peak_tree_mib": 434.6}, {"name": "DuckDB-Wasm", "first_ms": 4745.3, "warm_n": 9.0, "q1_ms": 1327.2, "median_ms": 1623.1, "q3_ms": 2234.7, "peak_tree_mib": 868.5}]};
+const select=(el)=>{for(const b of el.parentNode.children)b.setAttribute('aria-pressed',String(el===b))};
+function region(button){
+ select(button);
+ const r=button.dataset.radius;
+ document.querySelector('#sample').innerHTML=evidence.tables[r];
+ document.querySelector('#selection').textContent='Radius per circle · '+r+' arcseconds';
+}
+function metric(button){
+ select(button);
+ const field=button.dataset.metric;
+ const warm=field==='median_ms', memory=field==='peak_tree_mib';
+ const limit=Math.max(...evidence.series.map(d=>warm?d.q3_ms:d[field]));
+ const pct=x=>(x/limit*100).toFixed(3)+'%';
+ document.querySelector('#bars').innerHTML=evidence.series.map(d=>{
+ const interval=warm?'<div class="range" style="left:'+pct(d.q1_ms)+';width:'+pct(d.q3_ms-d.q1_ms)+'"></div>':'';
+ const label=warm?'Middle half '+d.q1_ms.toFixed(1)+' to '+d.q3_ms.toFixed(1)+' ms':'';
+ return '<div class="row" title="'+label+'"><span>'+d.name+'</span><div class="track"><div class="bar" style="width:'+pct(d[field])+'"></div>'+interval+'</div><span class="num">'+d[field].toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+(memory?' MiB':' ms')+'</span></div>';
+ }).join('');
+ document.querySelector('#caption').textContent=memory?'Peak sampled resident memory of each process tree, including setup and validation. Shared pages can be counted twice. The browser includes automation processes.':warm?'Bars show medians of nine warm runs. Whiskers span the middle 50%. Lower is faster.':'First query after setup. This includes lazy initialization and uses locally staged files. No disk or network cache was flushed.';
+}
+document.querySelectorAll('[data-radius]').forEach(b=>b.onclick=()=>region(b));
+document.querySelectorAll('[data-metric]').forEach(b=>b.onclick=()=>metric(b));
+metric(document.querySelector('[data-metric]'));
+</script></body></html>

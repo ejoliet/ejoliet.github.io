@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two ways to shuffle 702 exoplanets · Emmanuel Joliet</title>
+<meta name="description" content="I got a probability of 0.268 on my first calculation and 0.000000283 on the second. Both kept the same yearly discovery totals and the same totals by discovery method.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/exoplanet-shuffles/">
+<meta property="og:title" content="Two ways to shuffle 702 exoplanets">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ejoliet.github.io/blog/exoplanet-shuffles/">
+<meta property="og:description" content="I got a probability of 0.268 on my first calculation and 0.000000283 on the second. Both kept the same yearly discovery totals and the same totals by discovery method.">
+<link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Emmanuel Joliet — Blog">
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#fcfbf7;--ink:#182e3b;--accent:#00677b;--muted:#415e6b;--rule:#a5b6b7;--chip:#eef3f1}
+@media (prefers-color-scheme:dark){:root{--bg:#10181d;--ink:#e6ecec;--accent:#6fc3d4;--muted:#a7b8bd;--rule:#3a4a50;--chip:#1a262c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,2.2vw,20px)/1.58 Georgia,serif}
+main{width:min(715px,90vw);margin:0 auto;padding:42px 0 70px}
+header,footer,.meta,.filters{font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--accent);letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+header{padding-bottom:15px;border-bottom:2px solid}
+footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
+header a,footer a{color:inherit;text-decoration:none}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{margin:34px 0 8px;font-size:clamp(38px,6vw,60px);line-height:1.05;font-weight:500;letter-spacing:-.04em}
+.lede{color:var(--accent);font-style:italic;margin:0 0 30px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 34px}
+.filters button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:35px}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+article{padding:22px 0;border-top:1px solid var(--rule)}
+article h2{margin:0 0 6px;font-size:1.45em;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+article h2 a{color:inherit;text-decoration:none}
+article h2 a:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.meta a{color:var(--accent)}
+.summary{margin:0;color:var(--ink)}
+.empty{color:var(--muted);font-style:italic}
+@media(max-width:540px){header,footer{font-size:10px}main{padding-top:22px}}
+
+h1{font-size:clamp(39px,5.8vw,56px)}h2{font:500 1.65em/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.45em 0 .5em}code,pre{font: .84em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+pre{padding:17px 18px;background:#102e35;color:#d7f5e7;white-space:pre-wrap;border-left:4px solid #6cd0ac;border-radius:3px}pre code{font:inherit}p code{color:var(--accent)}figure{margin:30px 0;padding:22px 0 25px;border-block:1px solid var(--rule);font:14px system-ui,sans-serif}figure div{display:grid;grid-template-columns:52px 1fr;align-items:center;margin:9px 0}figure strong{font:600 15px ui-monospace,monospace}figure span{padding:5px 0;position:relative}figure span:after{content:"";display:block;height:6px;margin-top:7px;background:linear-gradient(to right,var(--accent) var(--w),var(--chip) var(--w))}
+figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px}.run{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 14px system-ui,sans-serif}.run a:first-child{background:var(--accent);color:var(--bg);text-decoration:none;padding:13px 16px;border-radius:4px}.meta{margin-top:17px}.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}button{cursor:pointer;background:var(--chip);border:1px solid var(--rule);padding:9px 14px;color:var(--accent);border-radius:4px;font:600 14px system-ui,sans-serif}header,footer{flex-wrap:wrap}
+
+h1{overflow-wrap:anywhere;text-wrap:balance}h2{text-wrap:balance}
+table{font:14px/1.5 system-ui,sans-serif;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top}
+th{background:var(--chip);text-wrap:balance}td:first-child{font-weight:550}
+.scroll{max-width:100%;overflow-x:auto;margin:1.35em 0}
+.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}
+.series{margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:520px){h1{font-size:36px}table{font-size:12px}td,th{padding:8px 5px;overflow-wrap:anywhere}.run{gap:16px}}
+</style></head>
+<body><main>
+<header><a href="../">← Emmanuel Joliet</a><time datetime="2026-12-28">28 December 2026</time></header>
+<p class="meta"><a href="../preprint-field-notes/">Preprint field notes</a> · 3 of 5</p>
+<h1>Two ways to shuffle 702 exoplanets</h1>
+<p>I got a probability of 0.268 on my first calculation and 0.000000283 on the second. Both kept the same yearly discovery totals. Both kept the same totals by discovery method.</p>
+<p>The distinction is easy to miss when reading <a href="https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Exact-Uniform-Sampling-of-Contingency-Tables-with-Arbitrary-Margins-September-24-2026/main.pdf">OpenAI’s paper on uniform contingency tables</a>. What, exactly, gets equal probability?</p>
+<h2>The smallest useful version of the problem</h2>
+<p>I took the historical <a href="https://github.com/mwaskom/seaborn-data/blob/71e2436a092d714350de0fc409ca8a8714e7e78f/planets.csv">Seaborn planets snapshot</a> and kept transits and radial velocities from 2007 through 2013. That gave me 702 rows including 346 transit discoveries. In 2013, 75 of 104 entries were transits. I used the last year of that window as a worked example.</p>
+<p>For the first calculation every possible two-row table with those margins gets equal weight. For the second I randomly reassign 346 transit labels to the 702 individual rows. A table with many ways to assign its labels now gets more weight.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">Expected 2013 transits</th>
+<th style="text-align: right;">Probability of 75 or more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equal weight per table</td>
+<td style="text-align: right;">51.39</td>
+<td style="text-align: right;">0.267580</td>
+</tr>
+<tr>
+<td>Equal weight per labeling</td>
+<td style="text-align: right;">51.26</td>
+<td style="text-align: right;">0.000000283</td>
+</tr>
+</tbody>
+</table></div>
+<p>The expected counts barely move. The tails change by nearly six orders of magnitude.</p>
+<h2>I could count the whole distribution</h2>
+<p>There are 302,227,358,985 tables. For a year with total c, the transit count can range from 0 to c. Multiplying the polynomials (1 + x + … + x^c) and taking the coefficient of x^346 counts all possibilities. For the numerator I held the 2013 count at each value from 75 through 104 and counted completions in the other years.</p>
+<p>The code uses integer prefix sums and checks a small case by brute force. The label version uses the hypergeometric distribution. I checked both normalizations exactly. Adding the 2014 rows while keeping the 2013 question fixed gives 0.2882 and 0.00000274. The conclusion survives that change.</p>
+<p>This implements a tractable two-row special case of the paper’s target distribution. It does not benchmark the general sampler. The historical snapshot mixes surveys, observing strategies and correlated planet discoveries. Neither number establishes an astrophysical effect.</p>
+<p>For a Roman quality check I’d ask which objects can actually exchange labels. If the answer is sources of similar brightness within a detector and cadence bin, shuffle within those groups. If the question is about possible allocations of counts, equal weighting of feasible tables may fit. The margins alone cannot decide.</p>
+<p>Run <code>uv run studies.py</code>. See <code>tables()</code> and <code>results/tables.csv</code> for every year and both windows.</p>
+<div class="run"><a href="../preprint-field-notes/code/Preprint-Studies.zip" download>Download the studies</a>
+<a href="code/README.md">Run instructions</a><a href="code/tables.csv" download>Results (CSV)</a></div>
+<p class="fine">I used an AI assistant to write and run the code for this exploratory study. The <a href="../preprint-field-notes/#method">series notes</a> describe the selection and the datasets.</p>
+<p class="series"><a href="../preprint-field-notes/">Browse all five studies and search the paper catalogue →</a></p>
+<footer><a href="../">All field notes</a><a href="../feed.xml">RSS</a></footer>
+</main></body></html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much of the original sky survives 1,000 graph shuffles? · Emmanuel Joliet</title>
+<meta name="description" content="After 1,000 proposals one sampler kept a median of 68 of the original 72 edges. The other kept 8.5. Both preserved every star’s degree.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/sky-graph-shuffles/">
+<meta property="og:title" content="How much of the original sky survives 1,000 graph shuffles?">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ejoliet.github.io/blog/sky-graph-shuffles/">
+<meta property="og:description" content="After 1,000 proposals one sampler kept a median of 68 of the original 72 edges. The other kept 8.5. Both preserved every star’s degree.">
+<link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Emmanuel Joliet — Blog">
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#fcfbf7;--ink:#182e3b;--accent:#00677b;--muted:#415e6b;--rule:#a5b6b7;--chip:#eef3f1}
+@media (prefers-color-scheme:dark){:root{--bg:#10181d;--ink:#e6ecec;--accent:#6fc3d4;--muted:#a7b8bd;--rule:#3a4a50;--chip:#1a262c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,2.2vw,20px)/1.58 Georgia,serif}
+main{width:min(715px,90vw);margin:0 auto;padding:42px 0 70px}
+header,footer,.meta,.filters{font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--accent);letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+header{padding-bottom:15px;border-bottom:2px solid}
+footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
+header a,footer a{color:inherit;text-decoration:none}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{margin:34px 0 8px;font-size:clamp(38px,6vw,60px);line-height:1.05;font-weight:500;letter-spacing:-.04em}
+.lede{color:var(--accent);font-style:italic;margin:0 0 30px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 34px}
+.filters button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:35px}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+article{padding:22px 0;border-top:1px solid var(--rule)}
+article h2{margin:0 0 6px;font-size:1.45em;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+article h2 a{color:inherit;text-decoration:none}
+article h2 a:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.meta a{color:var(--accent)}
+.summary{margin:0;color:var(--ink)}
+.empty{color:var(--muted);font-style:italic}
+@media(max-width:540px){header,footer{font-size:10px}main{padding-top:22px}}
+
+h1{font-size:clamp(39px,5.8vw,56px)}h2{font:500 1.65em/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.45em 0 .5em}code,pre{font: .84em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+pre{padding:17px 18px;background:#102e35;color:#d7f5e7;white-space:pre-wrap;border-left:4px solid #6cd0ac;border-radius:3px}pre code{font:inherit}p code{color:var(--accent)}figure{margin:30px 0;padding:22px 0 25px;border-block:1px solid var(--rule);font:14px system-ui,sans-serif}figure div{display:grid;grid-template-columns:52px 1fr;align-items:center;margin:9px 0}figure strong{font:600 15px ui-monospace,monospace}figure span{padding:5px 0;position:relative}figure span:after{content:"";display:block;height:6px;margin-top:7px;background:linear-gradient(to right,var(--accent) var(--w),var(--chip) var(--w))}
+figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px}.run{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 14px system-ui,sans-serif}.run a:first-child{background:var(--accent);color:var(--bg);text-decoration:none;padding:13px 16px;border-radius:4px}.meta{margin-top:17px}.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}button{cursor:pointer;background:var(--chip);border:1px solid var(--rule);padding:9px 14px;color:var(--accent);border-radius:4px;font:600 14px system-ui,sans-serif}header,footer{flex-wrap:wrap}
+
+h1{overflow-wrap:anywhere;text-wrap:balance}h2{text-wrap:balance}
+table{font:14px/1.5 system-ui,sans-serif;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top}
+th{background:var(--chip);text-wrap:balance}td:first-child{font-weight:550}
+.scroll{max-width:100%;overflow-x:auto;margin:1.35em 0}
+.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}
+.series{margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:520px){h1{font-size:36px}table{font-size:12px}td,th{padding:8px 5px;overflow-wrap:anywhere}.run{gap:16px}}
+</style></head>
+<body><main>
+<header><a href="../">← Emmanuel Joliet</a><time datetime="2026-12-28">28 December 2026</time></header>
+<p class="meta"><a href="../preprint-field-notes/">Preprint field notes</a> · 2 of 5</p>
+<h1>How much of the original sky survives 1,000 graph shuffles?</h1>
+<p>A median of 68 out of 72 edges survived one sampler. The other left 8.5. Both preserve the number of neighbors of every star.</p>
+<p><a href="https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Polynomial-Mixing-of-the-Switch-Chain-for-Every-Graphical-Degree-Sequence-September-25-2026/main.pdf">OpenAI’s switch-chain paper</a> studies a way of drawing random graphs with a specified degree at every vertex. I wanted to know how many of the proposed changes do anything on a sparse sky graph. That matters if you use shuffles to ask whether blends form unusual clusters.</p>
+<h2>Twelve patches of real sky</h2>
+<p>I took <a href="https://github.com/ofrohn/d3-celestial/blob/7e720a3de062059d4c5400a379146a601d9010e0/data/stars.6.json">5,044 bright-star positions</a> from D3 Celestial. At 30-degree longitude intervals along the equator I selected the 48 closest entries and linked the 72 closest pairs by angular separation. These are constructed proximity graphs. The edges say nothing about physically bound stars.</p>
+<p>The paper’s chain flips a coin. On heads it picks four distinct vertices and proposes replacing one pairing with another. Both old edges must exist and both new edges must be absent. On tails it waits.</p>
+<p>The comparison chain flips the same coin, then picks two existing edges and one of the two alternative pairings. Shared vertices, loops and duplicate edges are rejected. I counted waiting and rejected steps in both runs.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Median across 12 patches</th>
+<th style="text-align: right;">Four vertices</th>
+<th style="text-align: right;">Two edges</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accepted by step 1,000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">393</td>
+</tr>
+<tr>
+<td>Original edges at 1,000</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">8.5</td>
+</tr>
+<tr>
+<td>Triangles at 1,000</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Accepted by step 60,000</td>
+<td style="text-align: right;">109.5</td>
+<td style="text-align: right;">24,385.5</td>
+</tr>
+<tr>
+<td>Original edges at 60,000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>Triangles at 60,000</td>
+<td style="text-align: right;">3.5</td>
+<td style="text-align: right;">4.5</td>
+</tr>
+</tbody>
+</table></div>
+<h2>There’s a way to check the gap without simulating it</h2>
+<p>For any particular legal switch the first proposal has probability 1 / (12 × the number of four-vertex subsets). The second has probability 1 / (4 × the number of edge pairs). At 48 vertices and 72 edges the second probability is <strong>228.38 times larger</strong>. Both transition rules are symmetric, so the uniform distribution is stationary for both.</p>
+<p>As a check I enumerated all 70 labeled two-regular graphs on six vertices and built both transition matrices. Worst-case total variation distance first dropped to one quarter after 38 and 13 steps respectively. The code also checks the degree sequence at every recorded checkpoint.</p>
+<p>The 228-fold ratio describes transition probabilities. It gives no wall-clock speedup or convergence certificate for the sky samples. There was one seeded run per patch per rule. At step 60,000 the middle half of original-edge counts was 8–13 versus 7.75–9.25.</p>
+<p>For Roman source association I’d start with the edge proposal and measure autocorrelation. A degree-only shuffle destroys the angular selection function. Before interpreting triangle counts I would add a spatial control and check that the restricted sampler can still reach its intended states.</p>
+<p>Run <code>uv run studies.py</code>. See <code>switches()</code> and <code>results/switches.csv</code>.</p>
+<div class="run"><a href="../preprint-field-notes/code/Preprint-Studies.zip" download>Download the studies</a>
+<a href="code/README.md">Run instructions</a><a href="code/switches.csv" download>Results (CSV)</a></div>
+<p class="fine">I used an AI assistant to write and run the code for this exploratory study. The <a href="../preprint-field-notes/#method">series notes</a> describe the selection and the datasets.</p>
+<p class="series"><a href="../preprint-field-notes/">Browse all five studies and search the paper catalogue →</a></p>
+<footer><a href="../">All field notes</a><a href="../feed.xml">RSS</a></footer>
+</main></body></html>

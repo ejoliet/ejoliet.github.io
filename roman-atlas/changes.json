@@ -1,14 +1,169 @@
 {
-  "at": "2026-12-27T01:20:16Z",
-  "completed": "2026-12-27T01:28:42Z",
+  "at": "2026-12-31T20:56:16Z",
+  "completed": "2026-12-31T21:04:23Z",
   "baseline": "2026-12-27T01:05:29Z",
-  "history": [],
-  "issues": {
-    "Archive discovery": [
-      "WFI"
-    ],
-    "Segment reports": [
-      1020
-    ]
-  }
+  "history": [
+    {
+      "at": "2026-12-31T20:56:16Z",
+      "id": 1027,
+      "kind": "mast",
+      "before": 21762,
+      "after": 23058
+    },
+    {
+      "at": "2026-12-31T20:56:16Z",
+      "id": 1098,
+      "kind": "mast",
+      "before": 6389,
+      "after": 8640
+    },
+    {
+      "at": "2026-12-31T20:56:16Z",
+      "id": 1200,
+      "kind": "status",
+      "before": "Schedulable",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-30T20:47:48Z",
+      "id": 1039,
+      "kind": "mast",
+      "before": 16236,
+      "after": 16452
+    },
+    {
+      "at": "2026-12-30T20:47:48Z",
+      "id": 1069,
+      "kind": "status",
+      "before": "Implementation",
+      "after": "Draft"
+    },
+    {
+      "at": "2026-12-30T20:47:48Z",
+      "id": 1096,
+      "kind": "mast",
+      "before": 11224,
+      "after": 14014
+    },
+    {
+      "at": "2026-12-30T20:47:48Z",
+      "id": 1098,
+      "kind": "mast",
+      "before": 4572,
+      "after": 6389
+    },
+    {
+      "at": "2026-12-30T20:47:48Z",
+      "id": 1400,
+      "kind": "mast",
+      "before": 112151,
+      "after": 120982
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1039,
+      "kind": "mast",
+      "before": 16020,
+      "after": 16236
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1043,
+      "kind": "mast",
+      "before": 36137,
+      "after": 39161
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1064,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1065,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1066,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1067,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1069,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1073,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1077,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1078,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1080,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1400,
+      "kind": "mast",
+      "before": 83981,
+      "after": 112151
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 1410,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-28T23:50:28Z",
+      "id": 2002,
+      "kind": "status",
+      "before": "Draft",
+      "after": "Implementation"
+    },
+    {
+      "at": "2026-12-27T18:53:34Z",
+      "id": 1400,
+      "kind": "mast",
+      "before": 67951,
+      "after": 83981
+    }
+  ],
+  "issues": {}
 }
