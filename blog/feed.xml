@@ -8,6 +8,16 @@
     <atom:link href="https://ejoliet.github.io/blog/feed.xml" rel="self" type="application/rss+xml"/>
     <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>The same Roman cuts gave me 182 pairs, then 4,974</title>
+      <link>https://ejoliet.github.io/blog/roman-dryout/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/roman-dryout/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <category>Roman</category>
+      <category>Datasets</category>
+      <category>Field notes</category>
+      <description>Only 22 of the original 182 pairs survived both dates. I loosened one flag rule and followed 1,785 pairs. Both groups showed about a third less scatter, but the gap between them was harder to pin down.</description>
+    </item>
+    <item>
       <title>I gave Jupiter a straight path and got its mass back</title>
       <link>https://ejoliet.github.io/blog/jupiter-tides/</link>
       <guid isPermaLink="true">https://ejoliet.github.io/blog/jupiter-tides/</guid>
