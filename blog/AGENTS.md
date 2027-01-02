@@ -54,3 +54,17 @@ is not proof Pages deployed — check the actual pages.
 - Push: Emmanuel's SSH key (e.g. on obiwan), the Muse GitHub connector
   via Glint, or Codex Cloud PRs if that repo is connected there.
   Do not assume `gh` CLI auth works — check `gh auth status` first.
+
+## Cloudflare Pages and newsletter
+
+The standalone blog at https://blog.626733.xyz/ builds from master with
+`python3 blog/build_pages.py` in a clean checkout. The output directory is
+`dist/`. Retain the GitHub URLs in source and existing RSS item identifiers.
+Check the new article, its assets and feed on both domains after publication.
+The preprint series hub is intentionally outside the dated article list.
+
+To prepare the latest completed Sunday through Saturday issue, run Weekly
+Field Notes in GitHub Actions on master and copy the run summary. It also
+runs when the digest tooling changes for verification. No weekly schedule
+or subscriber delivery is configured. Local preview from the repo root:
+`python3 .github/field_notes.py`.
