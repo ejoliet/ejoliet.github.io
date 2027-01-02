@@ -49,6 +49,10 @@ def build(out):
             dest.write_text(html)
         else:
             shutil.copyfile(path, dest)
+    shutil.copyfile(BLOG / "published.mjs", out / "_worker.js")
+    (out / "_routes.json").write_text(json.dumps({
+        "version": 1, "include": ["/*"], "exclude": ["/blog", "/blog/*"]
+    }))
     (out / "_redirects").write_text("/blog / 301\n/blog/* /:splat 301\n")
     (out / "404.html").write_text(
         '<!doctype html><title>Page not found</title><h1>Page not found</h1>'
