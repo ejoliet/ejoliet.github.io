@@ -1,8 +1,5 @@
 name: Weekly Field Notes
 on:
-  schedule:
-    - cron: '17 8 * * 0'
-      timezone: America/Los_Angeles
   workflow_dispatch:
   push:
     branches: [master]
@@ -20,9 +17,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Prepare newsletter from published articles
+        with:
+          persist-credentials: false
+      - name: Validate articles and prepare the previous Sunday–Saturday issue
         run: |
           python3 blog/check_blog.py
-          curl -fsSL --retry 3 --max-time 30 https://blog.626733.xyz/posts.json -o "$RUNNER_TEMP/live-posts.json"
+          curl -fsSL --retry 3 --max-time 30 https://ejoliet.github.io/blog/posts.json -o "$RUNNER_TEMP/live-posts.json"
           cmp blog/posts.json "$RUNNER_TEMP/live-posts.json"
           python3 .github/field_notes.py >> "$GITHUB_STEP_SUMMARY"
