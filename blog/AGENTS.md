@@ -68,3 +68,10 @@ Field Notes in GitHub Actions on master and copy the run summary. It also
 runs when the digest tooling changes for verification. No weekly schedule
 or subscriber delivery is configured. Local preview from the repo root:
 `python3 .github/field_notes.py`.
+
+If Git delivery is delayed, the Cloudflare Pages Function in published.mjs
+refreshes the index, feed, and categories from the public GitHub Pages blog
+and serves newly listed articles missing from dist/. Existing bundled posts
+are served statically. After edits to an existing post, compare the Pages
+production deployment against master and retry the build if needed.
+Run `node --test .github/test-blog.mjs` to exercise a missed build.
