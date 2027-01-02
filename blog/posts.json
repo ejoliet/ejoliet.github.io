@@ -1,5 +1,16 @@
 [
   {
+    "slug": "claim-check",
+    "title": "Two AI reviewers caught all 12 mislabeled numbers on the first pass",
+    "date": "2027-01-01",
+    "categories": [
+      "Datasets",
+      "Field notes"
+    ],
+    "series": "Playground",
+    "summary": "I put 12 real numbers in the wrong places. Both agents caught every swap and left all 12 correct claims alone. One agent also gave me a Python script I could run again."
+  },
+  {
     "slug": "zarr-repair",
     "title": "I fixed 1% of a Zarr time series and rewrote every chunk",
     "date": "2027-01-01",

@@ -45,6 +45,15 @@
       <description>A JavaScript equality check passed for all 1,000 identifiers. SQLite found seven of the original rows. In 260 cases the browser held the exact integer and still sent back different digits.</description>
     </item>
     <item>
+      <title>Two AI reviewers caught all 12 mislabeled numbers on the first pass</title>
+      <link>https://ejoliet.github.io/blog/claim-check/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/claim-check/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <category>Datasets</category>
+      <category>Field notes</category>
+      <description>I put 12 real numbers in the wrong places. Both agents caught every swap and left all 12 correct claims alone. One agent also gave me a Python script I could run again.</description>
+    </item>
+    <item>
       <title>What survived a zero-flag cut in eight Roman visits?</title>
       <link>https://ejoliet.github.io/blog/roman-neighbor-test/</link>
       <guid isPermaLink="true">https://ejoliet.github.io/blog/roman-neighbor-test/</guid>

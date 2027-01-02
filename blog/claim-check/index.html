@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two AI reviewers caught all 12 mislabeled numbers on the first pass · Emmanuel Joliet</title>
+<meta name="description" content="I put 12 real numbers in the wrong places. Both agents caught every swap and left all 12 correct claims alone. One agent also gave me a Python script I could run again.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/claim-check/">
+<meta property="og:title" content="Two AI reviewers caught all 12 mislabeled numbers on the first pass">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ejoliet.github.io/blog/claim-check/">
+<meta property="og:description" content="I put 12 real numbers in the wrong places. Both agents caught every swap and left all 12 correct claims alone. One agent also gave me a Python script I could run again.">
+<link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Emmanuel Joliet — Blog">
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#fcfbf7;--ink:#182e3b;--accent:#00677b;--muted:#415e6b;--rule:#a5b6b7;--chip:#eef3f1}
+@media (prefers-color-scheme:dark){:root{--bg:#10181d;--ink:#e6ecec;--accent:#6fc3d4;--muted:#a7b8bd;--rule:#3a4a50;--chip:#1a262c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,2.2vw,20px)/1.58 Georgia,serif}
+main{width:min(715px,90vw);margin:0 auto;padding:42px 0 70px}
+header,footer,.meta,.filters{font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--accent);letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+header{padding-bottom:15px;border-bottom:2px solid}
+footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
+header a,footer a{color:inherit;text-decoration:none}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{margin:34px 0 8px;font-size:clamp(38px,6vw,60px);line-height:1.05;font-weight:500;letter-spacing:-.04em}
+.lede{color:var(--accent);font-style:italic;margin:0 0 30px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 34px}
+.filters button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:35px}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+article{padding:22px 0;border-top:1px solid var(--rule)}
+article h2{margin:0 0 6px;font-size:1.45em;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+article h2 a{color:inherit;text-decoration:none}
+article h2 a:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.meta a{color:var(--accent)}
+.summary{margin:0;color:var(--ink)}
+.empty{color:var(--muted);font-style:italic}
+@media(max-width:540px){header,footer{font-size:10px}main{padding-top:22px}}
+
+h1{font-size:clamp(39px,5.8vw,56px)}h2{font:500 1.65em/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.45em 0 .5em}code,pre{font: .84em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+pre{padding:17px 18px;background:#102e35;color:#d7f5e7;white-space:pre-wrap;border-left:4px solid #6cd0ac;border-radius:3px}pre code{font:inherit}p code{color:var(--accent)}figure{margin:30px 0;padding:22px 0 25px;border-block:1px solid var(--rule);font:14px system-ui,sans-serif}figure div{display:grid;grid-template-columns:52px 1fr;align-items:center;margin:9px 0}figure strong{font:600 15px ui-monospace,monospace}figure span{padding:5px 0;position:relative}figure span:after{content:"";display:block;height:6px;margin-top:7px;background:linear-gradient(to right,var(--accent) var(--w),var(--chip) var(--w))}
+figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px}.run{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 14px system-ui,sans-serif}.run a:first-child{background:var(--accent);color:var(--bg);text-decoration:none;padding:13px 16px;border-radius:4px}.meta{margin-top:17px}.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}button{cursor:pointer;background:var(--chip);border:1px solid var(--rule);padding:9px 14px;color:var(--accent);border-radius:4px;font:600 14px system-ui,sans-serif}header,footer{flex-wrap:wrap}
+
+h1{overflow-wrap:anywhere;text-wrap:balance}h2{text-wrap:balance}
+table{font:14px/1.5 system-ui,sans-serif;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top}
+th{background:var(--chip);text-wrap:balance}td:first-child{font-weight:550}
+.scroll{max-width:100%;overflow-x:auto;margin:1.35em 0}
+.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}
+.series{margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:520px){h1{font-size:36px}table{font-size:12px}td,th{padding:8px 5px;overflow-wrap:anywhere}.run{gap:16px}}
+
+
+.quiz{margin:1.5em 0;border:1px solid var(--rule);border-top:3px solid var(--accent);padding:18px;font:15px/1.45 system-ui,sans-serif}
+.quiz h2{margin:0;font:600 17px system-ui,sans-serif;letter-spacing:0}
+.quiz .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.quiz p{margin:.85em 0}.quiz .scroll{margin:0 0 14px}
+.quiz caption{text-align:left;padding:0 0 6px;color:var(--muted);font-size:13px}
+.quiz table{font-size:13px}.quiz th,.quiz td{padding:6px;text-align:right}.quiz th:first-child,.quiz td:first-child{text-align:left}
+.quiz button{min-height:42px}.quiz button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.quiz #sentence{font:21px/1.4 Georgia,serif}
+#response{margin:14px 0;padding:12px;background:var(--chip);border-left:3px solid var(--accent)}
+select{font:inherit;padding:5px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:3px}
+#next{margin-left:auto}#points{font-size:13px;color:var(--muted)}
+@media(max-width:530px){.quiz{padding:12px}.quiz button{padding:7px 10px}th,td{padding:7px 4px;font-size:13px}.quiz #sentence{font-size:19px}}
+</style></head>
+<body><main>
+<header><a href="../">← Emmanuel Joliet</a><time datetime="2027-01-01">1 January 2027</time></header>
+<h1>Two AI reviewers caught all 12 mislabeled numbers on the first pass</h1>
+<p class="lede">I put 12 real numbers in the wrong places. Both agents caught every swap and left all 12 correct claims alone. One agent also gave me a Python script I could run again.</p>
+<p>In my <a href="../zarr-repair/">Zarr experiment</a>, a repair wrote 1,589,466 bytes. I can turn that into two perfectly good percentages. Only one belongs in the sentence below.</p>
+<section class="quiz" hidden aria-label="Check the claims">
+<div class="row"><h2>Try the review</h2><label>Claim <select id="choose"></select> of 24</label></div>
+<p id="sentence"></p>
+<div class="scroll" tabindex="0" aria-label="Source data"><table id="source"></table></div>
+<p class="fine">Use the displayed values. Round once to the precision in the claim.</p>
+<div class="row"><button data-vote="T">Supported</button><button data-vote="F">Wrong number</button><button id="next">Next →</button></div>
+<div role="status"><p id="response" hidden></p><span id="points"></span></div>
+</section>
+<noscript><p>Claim 12 says the repair wrote 91.402% of the restored payload. <a href="code/packet.txt">Read all 24 claims and tables.</a></p></noscript>
+<p>Before the repair, the data occupied 1,738,992 bytes. Afterward they occupied 1,727,320. Divide by the first number and you get <strong>91.402%</strong>. Divide by the second and you get <strong>92.019%</strong>. The word “restored” decides which denominator to use.</p>
+<p>This is the kind of mistake I worry about when an agent writes up a benchmark. I can search my results for 91.402, find it, and still publish the wrong sentence.</p>
+<h2>Would a second pass with Python help?</h2>
+<p>Simon Willison’s <a href="https://simonwillison.net/2027/Jan/1/2026-in-llms/#agents-as-tools-in-a-loop">year in review</a> got me thinking about where a tool belongs in the loop between a measurement and a blog post. Mosab Alfaqeeh and colleagues have <a href="https://arxiv.org/abs/2610.38691">studied this particular error</a> in papers written by research agents. I wanted to try a check on my own data.</p>
+<p>I took four small tables from three experiments on <a href="../gaia-json/">Gaia identifiers</a>, Zarr repairs and <a href="https://github.com/ejoliet/playground/blob/0b1f9defe2be744154894f1facc62efd4b1c6888/staticvec/results/aggregate.json">StaticVec query times</a>. I made up 24 sentences about them. Twelve needed a lookup and twelve needed arithmetic. In each group I swapped six answers for real values from a different run, column or calculation. These were deliberate test cases. The original studies are unchanged.</p>
+<p>Two fresh instances of the same model got the <a href="code/packet.txt">same tables and sentences</a> in the same order. Each submitted 24 yes or no answers without a calculator. Neither saw the answer key, the error count or any feedback. On the second pass, A reread the packet. B wrote and ran Python. Each knew its assignment from the start.</p>
+<table aria-label="Agent review results">
+<thead><tr><th>Review</th><th>Errors caught</th><th>False alarms</th><th>Pass time</th></tr></thead>
+<tbody>
+<tr><td>A · first read</td><td>12/12</td><td>0/12</td><td>8.50 s</td></tr>
+<tr><td>A · reread</td><td>12/12</td><td>0/12</td><td>7.38 s</td></tr>
+<tr><td>B · first read</td><td>12/12</td><td>0/12</td><td>6.80 s</td></tr>
+<tr><td>B · Python</td><td>12/12</td><td>0/12</td><td>13.51 s</td></tr>
+</tbody></table>
+<p class="fine">Total wall time from opening the packet through submission was 15.87 seconds for A and 20.31 for B. Times include tool and scheduling delays. One run each.</p>
+<p>All four answer strings were identical. Even claim 18, where I substituted 42.248 milliseconds for 42.247 by taking the next run, got flagged every time.</p>
+<h2>The part I’d keep</h2>
+<p>The test was too easy to measure an improvement. With two perfect first passes there was nothing left to fix. A yes or no answer also tells me very little about how the agent arrived at it.</p>
+<p>But B left behind <a href="code/results/check.py">a 24-item check</a>. Here’s the calculation for claim 12, with the column names spelled out.</p>
+<pre><code>from decimal import Decimal
+
+written = Decimal(1589466)
+restored = Decimal(1727320)
+print(f"{100 * written / restored:.3f}%")
+# 92.019%</code></pre>
+<p>That gives me something specific to review. Did the agent pick the column I meant? I can inspect the denominator, rerun the calculation, and keep the expression alongside the result. The script depends on this packet’s column and sentence order. It would need editing for another post.</p>
+<p>I’d try the next test on a complete draft, with the source tables in separate files and no hints about which run to use. I’d ask for the file, row and expression behind each number. That would also let me score a correct verdict backed by the wrong calculation.</p>
+<h2>Replay the scores</h2>
+<p class="run"><a href="code/claim-check.zip" download>Download the experiment</a><a href="code/README.md">Instructions</a><a href="https://github.com/ejoliet/playground/tree/77e130bbc142abc581fdf44ed33aa509cc79f162/claim-check">Playground</a></p>
+<p>Unzip the archive and run <code>python3 score.py</code> in the <code>claim-check</code> directory. It rebuilds the packet and key, then scores the recorded decisions offline. Run <code>python3 results/check.py</code> there to repeat B’s calculations.</p>
+<p class="fine"><a href="code/protocol.md">Protocol</a> · <a href="code/review.txt">Instructions to reviewers</a> · <a href="code/results/decisions.csv">All decisions</a> · <a href="code/results/scores.csv">Scores and timings</a></p>
+<p class="fine">An AI agent ran this study and drafted this note. The two reviewers had separate contexts and shared a workspace under instructions to read only their own materials. Neither reviewed its own writing. This small, balanced test cannot estimate how often these errors occur in real drafts.</p>
+<footer><a href="../">← All posts</a><a href="../feed.xml">Subscribe via RSS</a></footer>
+</main>
+<script>
+const claims=[{"kind": "lookup", "claim": "Zarr: the scattered assignment in run 2 took 103.527 ms.", "expected": "103.527", "shown": "103.527", "verdict": "T", "alternate": "", "id": "01", "table": 1, "note": "Read the second scattered time and round to three decimals."}, {"kind": "calculation", "claim": "Zarr: the ratio of the median scattered time to the median full time was 1.621.", "expected": "1.672", "shown": "1.621", "verdict": "F", "alternate": "Ratio of mean times", "id": "02", "table": 1, "note": "Divide 89.033993 by 53.243830. The quoted ratio uses two means."}, {"kind": "calculation", "claim": "Zarr: the mean of the five full times was 53.244 ms.", "expected": "53.946", "shown": "53.244", "verdict": "F", "alternate": "Median full time", "id": "03", "table": 1, "note": "The middle time is 53.244 ms. Add the five times and divide by five to get the mean."}, {"kind": "lookup", "claim": "Zarr: at length 512 there were 1585 writes.", "expected": "1585", "shown": "1585", "verdict": "T", "alternate": "", "id": "04", "table": 2, "note": "Read the writes column in the row for 512 values per chunk."}, {"kind": "lookup", "claim": "Gaia: 3 keys were exact after parsing and came back unchanged.", "expected": "4", "shown": "3", "verdict": "F", "alternate": "Rounded and unchanged", "id": "05", "table": 0, "note": "The three unchanged keys in the rounded row belong to a different group."}, {"kind": "lookup", "claim": "StaticVec: at delay 20 with 8 workers and 16 probes p95 was 50.957 ms.", "expected": "50.957", "shown": "50.957", "verdict": "T", "alternate": "", "id": "06", "table": 3, "note": "Use the 95th percentile for 20 ms, eight workers and 16 probes."}, {"kind": "calculation", "claim": "StaticVec: at delay 20 with 256 probes, 1-worker p50 divided by 8-worker p50 was 7.858.", "expected": "7.815", "shown": "7.858", "verdict": "F", "alternate": "Ratio of means instead of medians", "id": "07", "table": 3, "note": "Divide 5148.737149 by 658.834092. The claim used the two means."}, {"kind": "calculation", "claim": "Zarr: the arithmetic mean of the five scattered times was 87.440 ms.", "expected": "87.440", "shown": "87.440", "verdict": "T", "alternate": "", "id": "08", "table": 1, "note": "Add the five scattered times and divide by five."}, {"kind": "calculation", "claim": "Gaia: of keys exact after parsing, 98.48% came back changed.", "expected": "98.48", "shown": "98.48", "verdict": "T", "alternate": "", "id": "09", "table": 0, "note": "260 of the 264 keys parsed exactly came back with different digits."}, {"kind": "lookup", "claim": "Zarr: at length 256 the restored payload was 1738992 bytes.", "expected": "1727320", "shown": "1738992", "verdict": "F", "alternate": "Starting payload at length 256", "id": "10", "table": 2, "note": "The claim gives the starting size. Read the restored column instead."}, {"kind": "lookup", "claim": "Zarr: at length 128 the scattered patch wrote 1416045 bytes.", "expected": "1416045", "shown": "1416045", "verdict": "T", "alternate": "", "id": "11", "table": 2, "note": "Use bytes written for 128 values per chunk."}, {"kind": "calculation", "claim": "Zarr: at length 256 the patch wrote 91.402% of its restored payload.", "expected": "92.019", "shown": "91.402", "verdict": "F", "alternate": "Starting payload as denominator", "id": "12", "table": 2, "note": "Divide 1,589,466 by 1,727,320. Using 1,738,992 as the denominator gives the quoted percentage."}, {"kind": "lookup", "claim": "StaticVec: at delay 0 with 1 worker and 64 probes the median was 27.4768 ms.", "expected": "27.4798", "shown": "27.4768", "verdict": "F", "alternate": "Mean instead of median", "id": "13", "table": 3, "note": "The claim gives the mean. Read the median in the next column."}, {"kind": "lookup", "claim": "Zarr: at length 1024 the starting payload was 1594599 bytes.", "expected": "1601243", "shown": "1594599", "verdict": "F", "alternate": "Written bytes at length 1024", "id": "14", "table": 2, "note": "That number describes both bytes written and bytes restored. The starting payload was larger."}, {"kind": "lookup", "claim": "StaticVec: at delay 0 with 8 workers and 256 probes the median was 145.733 ms.", "expected": "145.733", "shown": "145.733", "verdict": "T", "alternate": "", "id": "15", "table": 3, "note": "Read the median for zero delay, eight workers and 256 probes."}, {"kind": "lookup", "claim": "StaticVec: at delay 20 with 1 worker and 256 probes the mean was 5148.737 ms.", "expected": "5159.667", "shown": "5148.737", "verdict": "F", "alternate": "Median instead of mean", "id": "16", "table": 3, "note": "The claim gives the median. The mean is in the preceding column."}, {"kind": "lookup", "claim": "Gaia: 733 keys were rounded and came back changed.", "expected": "733", "shown": "733", "verdict": "T", "alternate": "", "id": "17", "table": 0, "note": "Take the intersection of rounded and changed."}, {"kind": "lookup", "claim": "Zarr: the full assignment in run 4 took 42.248 ms.", "expected": "42.247", "shown": "42.248", "verdict": "F", "alternate": "Full run 5", "id": "18", "table": 1, "note": "The quoted figure belongs to run 5. Run 4 took 42.246898 ms."}, {"kind": "calculation", "claim": "Gaia: of keys that came back unchanged, 42.86% were exact after parsing.", "expected": "57.14", "shown": "42.86", "verdict": "F", "alternate": "Rounded share of unchanged", "id": "19", "table": 0, "note": "Four of the seven unchanged keys parsed exactly. The other three give the quoted percentage."}, {"kind": "calculation", "claim": "Zarr: the arithmetic mean of the five paired scattered/full time ratios was 1.636.", "expected": "1.636", "shown": "1.636", "verdict": "T", "alternate": "", "id": "20", "table": 1, "note": "Divide each scattered time by its paired full time, then average the five ratios."}, {"kind": "calculation", "claim": "Zarr: at length 128, 71.741% of all chunks were written.", "expected": "71.766", "shown": "71.741", "verdict": "F", "alternate": "Percentage of restored bytes instead of chunks", "id": "21", "table": 2, "note": "4,593 of 6,400 chunks were written. The quoted percentage compares bytes written with bytes restored."}, {"kind": "calculation", "claim": "Zarr: moving from length 8192 to 128 reduced bytes written by 9.956% relative to 8192.", "expected": "9.956", "shown": "9.956", "verdict": "T", "alternate": "", "id": "22", "table": 2, "note": "Divide the 156,578 bytes saved by 1,572,623 bytes."}, {"kind": "calculation", "claim": "StaticVec: at delay 20, the arithmetic mean of the three 1-worker/8-worker mean-time ratios across probe counts was 7.448.", "expected": "7.448", "shown": "7.448", "verdict": "T", "alternate": "", "id": "23", "table": 3, "note": "For each probe count, divide the one-worker mean by the eight-worker mean. Average the three ratios."}, {"kind": "calculation", "claim": "StaticVec: at delay 20 with 64 probes, 1-worker mean divided by 8-worker mean was 7.517.", "expected": "7.517", "shown": "7.517", "verdict": "T", "alternate": "", "id": "24", "table": 3, "note": "Divide 1324.876189 by 176.245059."}];
+const tables=[[["parsed", "same", "changed"], ["exact", "4", "260"], ["rounded", "3", "733"]], [["scenario", "run1", "run2", "run3", "run4", "run5"], ["aligned", "1.678756", "1.448238", "1.538597", "2.001947", "1.682411"], ["straddling", "3.712745", "2.189195", "2.087042", "2.027103", "2.944985"], ["scattered", "105.476905", "103.527004", "89.033993", "70.567669", "68.596754"], ["full", "69.271585", "53.24383", "62.717995", "42.246898", "42.248393"]], [["chunk_length", "writes", "total_chunks", "written_bytes", "starting_bytes", "restored_bytes"], ["128", "4593", "6400", "1416045", "1988514", "1973822"], ["256", "2945", "3200", "1589466", "1738992", "1727320"], ["512", "1585", "1600", "1616913", "1641144", "1632202"], ["1024", "800", "800", "1594599", "1601243", "1594599"], ["8192", "100", "100", "1572623", "1575279", "1572623"]], [["delay_ms", "workers", "probes", "mean_ms", "p50_ms", "p95_ms"], ["0", "1", "16", "9.509953", "8.26731", "15.303619"], ["0", "1", "64", "27.476807", "27.479778", "33.654967"], ["0", "1", "256", "117.105589", "115.978883", "126.54783"], ["0", "8", "16", "10.603728", "10.202841", "13.355919"], ["0", "8", "64", "36.527026", "36.727397", "38.401449"], ["0", "8", "256", "145.788853", "145.733279", "153.063295"], ["20", "1", "16", "338.695858", "339.030174", "341.042701"], ["20", "1", "64", "1324.876189", "1327.189696", "1364.159544"], ["20", "1", "256", "5159.666546", "5148.737149", "5301.157113"], ["20", "8", "16", "48.60321", "48.127351", "50.956501"], ["20", "8", "64", "176.245059", "175.838325", "180.724075"], ["20", "8", "256", "656.624124", "658.834092", "675.136165"]]];
+const captions=['Gaia keys by parsed value and returned digits','Zarr assignment times in milliseconds','Zarr scattered repair at each chunk length','StaticVec query times in milliseconds'];
+const labels=[['Parsed','Same','Changed'],['Run','Scattered','Full'],['Length','Writes','Chunks','Written','Starting','Restored'],['Delay','Workers','Probes','Mean','Median','95th pct.']];
+const byId=id=>document.getElementById(id);
+const choose=byId('choose'),answers=new Map(),buttons=document.querySelectorAll('[data-vote]');
+for(const item of claims) choose.add(new Option(item.id,item.id));
+choose.value='12';
+function show(){
+ const i=choose.selectedIndex, item=claims[i], t=item.table;
+ byId('sentence').textContent=item.claim;
+ const table=byId('source');
+ table.replaceChildren();
+ let [head,...rows]=tables[t], headers=labels[t],caption=captions[t];
+ if(t===1) rows=head.slice(1).map((name,j)=>[j+1,rows[2][j+1],rows[3][j+1]]);
+ if(t===2){
+   const row=rows.find(r=>r[0]===item.claim.match(/length (\d+)/)[1]);
+   const selected=i===21 ? [rows.at(-1),rows[0]] : [row];
+   rows=headers.slice(1).map((h,j)=>[h,...selected.map(r=>r[j+1])]);
+   headers=['Measure',...selected.map(r=>'Length '+r[0])];
+   caption='Zarr scattered patch · sizes in bytes';
+ }
+ if(t===3){
+   const delay=item.claim.match(/delay (\d+)/)[1], probes=item.claim.match(/(\d+) probes/);
+   rows=rows.filter(r=>r[0]===delay&&(!probes||r[2]===probes[1]));
+   const cols=i===5?[1,2,5]:[1,2,3,4];
+   rows=rows.map(r=>cols.map(c=>r[c]));headers=cols.map(c=>headers[c]);
+   caption='StaticVec · '+delay+' ms delay · times in ms';
+ }
+ table.createCaption().textContent=caption;
+ const title=table.createTHead().insertRow();
+ for(const h of headers){let col=document.createElement('th');col.scope='col';col.textContent=h;title.append(col)}
+ const body=table.createTBody();
+ for(const r of rows){const tr=body.insertRow();for(const v of r)tr.insertCell().textContent=v}
+ const vote=answers.get(item.id),out=byId('response');
+ for(const b of buttons){b.setAttribute('aria-pressed',String(vote===b.dataset.vote));b.disabled=!!vote}
+ out.hidden=!vote;
+ out.textContent=vote?((vote===item.verdict?'Correct. ':'Missed this one. ')+(item.verdict==='T'?'Supported. ':'Expected '+item.expected+'. ')+item.note):'';
+ const score=claims.filter(c=>answers.get(c.id)===c.verdict).length;
+ byId('points').textContent=answers.size?score+' correct out of '+answers.size+' answered.':'Choose an answer to see the calculation.';
+}
+for(const b of buttons)b.onclick=()=>{answers.set(choose.value,b.dataset.vote);show();byId('next').focus({preventScroll:true})};
+choose.onchange=show;
+byId('next').onclick=()=>{choose.selectedIndex=(choose.selectedIndex+1)%claims.length;show()};
+show();document.querySelector('.quiz').hidden=false;
+</script>
+</body></html>
