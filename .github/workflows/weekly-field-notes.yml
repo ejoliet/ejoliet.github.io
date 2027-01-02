@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   digest:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -22,4 +23,6 @@ jobs:
       - name: Prepare newsletter from published articles
         run: |
           python3 blog/check_blog.py
+          curl -fsSL --retry 3 --max-time 30 https://blog.626733.xyz/posts.json -o "$RUNNER_TEMP/live-posts.json"
+          cmp blog/posts.json "$RUNNER_TEMP/live-posts.json"
           python3 .github/field_notes.py >> "$GITHUB_STEP_SUMMARY"
