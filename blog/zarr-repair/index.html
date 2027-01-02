@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I fixed 1% of a Zarr time series and rewrote every chunk · Emmanuel Joliet</title>
+<meta name="description" content="I repaired 8,192 values in one stretch and wrote 15,743 bytes. I scattered the same number of repairs across the series and wrote 1,572,623 bytes, exactly as much as replacing the whole array.">
+<link rel="canonical" href="https://ejoliet.github.io/blog/zarr-repair/">
+<meta property="og:title" content="I fixed 1% of a Zarr time series and rewrote every chunk">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ejoliet.github.io/blog/zarr-repair/">
+<meta property="og:description" content="I repaired 8,192 values in one stretch and wrote 15,743 bytes. I scattered the same number of repairs across the series and wrote 1,572,623 bytes, exactly as much as replacing the whole array.">
+<link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Emmanuel Joliet — Blog">
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#fcfbf7;--ink:#182e3b;--accent:#00677b;--muted:#415e6b;--rule:#a5b6b7;--chip:#eef3f1}
+@media (prefers-color-scheme:dark){:root{--bg:#10181d;--ink:#e6ecec;--accent:#6fc3d4;--muted:#a7b8bd;--rule:#3a4a50;--chip:#1a262c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,2.2vw,20px)/1.58 Georgia,serif}
+main{width:min(715px,90vw);margin:0 auto;padding:42px 0 70px}
+header,footer,.meta,.filters{font-family:system-ui,sans-serif}
+header,footer{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--accent);letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+header{padding-bottom:15px;border-bottom:2px solid}
+footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
+header a,footer a{color:inherit;text-decoration:none}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{margin:34px 0 8px;font-size:clamp(38px,6vw,60px);line-height:1.05;font-weight:500;letter-spacing:-.04em}
+.lede{color:var(--accent);font-style:italic;margin:0 0 30px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 34px}
+.filters button{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:35px}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+article{padding:22px 0;border-top:1px solid var(--rule)}
+article h2{margin:0 0 6px;font-size:1.45em;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+article h2 a{color:inherit;text-decoration:none}
+article h2 a:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.meta a{color:var(--accent)}
+.summary{margin:0;color:var(--ink)}
+.empty{color:var(--muted);font-style:italic}
+@media(max-width:540px){header,footer{font-size:10px}main{padding-top:22px}}
+
+h1{font-size:clamp(39px,5.8vw,56px)}h2{font:500 1.65em/1.1 Georgia,serif;letter-spacing:-.03em;margin:1.45em 0 .5em}code,pre{font: .84em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+pre{padding:17px 18px;background:#102e35;color:#d7f5e7;white-space:pre-wrap;border-left:4px solid #6cd0ac;border-radius:3px}pre code{font:inherit}p code{color:var(--accent)}figure{margin:30px 0;padding:22px 0 25px;border-block:1px solid var(--rule);font:14px system-ui,sans-serif}figure div{display:grid;grid-template-columns:52px 1fr;align-items:center;margin:9px 0}figure strong{font:600 15px ui-monospace,monospace}figure span{padding:5px 0;position:relative}figure span:after{content:"";display:block;height:6px;margin-top:7px;background:linear-gradient(to right,var(--accent) var(--w),var(--chip) var(--w))}
+figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px}.run{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 14px system-ui,sans-serif}.run a:first-child{background:var(--accent);color:var(--bg);text-decoration:none;padding:13px 16px;border-radius:4px}.meta{margin-top:17px}.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}button{cursor:pointer;background:var(--chip);border:1px solid var(--rule);padding:9px 14px;color:var(--accent);border-radius:4px;font:600 14px system-ui,sans-serif}header,footer{flex-wrap:wrap}
+
+h1{overflow-wrap:anywhere;text-wrap:balance}h2{text-wrap:balance}
+table{font:14px/1.5 system-ui,sans-serif;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top}
+th{background:var(--chip);text-wrap:balance}td:first-child{font-weight:550}
+.scroll{max-width:100%;overflow-x:auto;margin:1.35em 0}
+.fine{font:14px/1.55 system-ui,sans-serif;color:var(--muted)}
+.series{margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:520px){h1{font-size:36px}table{font-size:12px}td,th{padding:8px 5px;overflow-wrap:anywhere}.run{gap:16px}}
+
+
+th:not(:first-child),td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.calc{padding:20px 22px;margin:1.65em 0;background:var(--chip);border-top:3px solid var(--accent);font:15px/1.45 system-ui,sans-serif}
+.calc h2{margin:0 0 10px;font:600 17px system-ui,sans-serif;letter-spacing:0}
+.calc label{display:block;font-weight:550;margin:0 0 5px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}
+.calc select{padding:10px 8px;border-radius:4px;width:100%;font:inherit;border:1px solid var(--muted);background-color:var(--bg);color:var(--ink)}
+.calc strong{font:500 38px/1.3 Georgia,serif;color:var(--accent);display:block;letter-spacing:-.03em}
+.calc output{display:block;font-variant-numeric:tabular-nums;margin:14px 0}
+.calc .fine{margin:14px 0 0}
+.calc select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.meter{height:8px;background:var(--rule);border-radius:3px;overflow:hidden}
+.meter div{height:100%;background:var(--accent)}
+@media(max-width:520px){.calc{padding:15px}.fields{grid-template-columns:1fr}.calc strong{font-size:34px}.run a{display:block}td:not(:first-child){white-space:nowrap}h1{font-size:35px}}
+</style></head>
+<body><main>
+<header><a href="../">← Emmanuel Joliet</a><time datetime="2027-01-01">1 January 2027</time></header>
+<h1>I fixed 1% of a Zarr time series and rewrote every chunk</h1>
+<p class="lede">I repaired 8,192 values in one stretch and wrote 15,743 bytes. I scattered the same number of repairs across the series and wrote 1,572,623 bytes, exactly as much as replacing the whole array.</p>
+<p>If a calibration changes and I have to reprocess 1% of an archive, the first thing I want to know now is where those records are.</p>
+<p>A <a href="https://arxiv.org/abs/2612.49741">paper on backfilling Redis time series</a> got me thinking about this. In one of the authors’ examples, 78% of the writes arrived late, but the median late insertion only shifted seven samples. I wondered what the placement of corrections would do to a compressed <a href="https://zarr.readthedocs.io/en/stable/user-guide/performance/">Zarr array</a>.</p>
+<h2>One gap, two chunks, or all 100</h2>
+<p>I generated 819,200 synthetic sensor readings and stored them in 100 chunks of 8,192 values. Each chunk was compressed separately with Zstandard. I marked 8,192 positions as missing, then put the original readings back in one batch.</p>
+<p>For the first run the gap lined up exactly with a chunk. I shifted it by half a chunk for the second case. For the third, I picked the same number of positions at random without replacement. I also took each scattered input and overwrote the whole array.</p>
+<table aria-label="Measured Zarr writes and median wall times">
+<thead><tr><th scope="col">Case</th><th scope="col">Chunks written</th><th scope="col">Bytes written</th><th scope="col">Median time</th></tr></thead>
+<tbody>
+<tr><th scope="row">Aligned gap</th><td>1</td><td>15,743</td><td>1.68 ms</td></tr>
+<tr><th scope="row">Shifted gap</th><td>2</td><td>31,486</td><td>2.19 ms</td></tr>
+<tr><th scope="row">Scattered 1%</th><td>100</td><td>1,572,623</td><td>89.03 ms</td></tr>
+<tr><th scope="row">Full rewrite</th><td>100</td><td>1,572,623</td><td>53.24 ms</td></tr>
+</tbody></table>
+<p class="fine">Five runs per row. I varied the scattered positions and repeated the two fixed gaps. Every restored array matched the original bit for bit.</p>
+<p>Each scattered repair touched every chunk. I counted the compressed buffers Zarr passed to the store and checked that it wrote each affected chunk just once. Even with that batching, the sparse assignment took longer than the full rewrite in all five pairs. The full rewrite had every replacement value ready in memory. That’s a big assumption for an archive.</p>
+<p>Here, 100% means the size of the complete, restored data payload. Compared with the damaged input, the scattered repairs wrote about 99.8%. The marker I used for missing readings changed how well the data compressed.</p>
+<h2>Smaller chunks gave me a misleading percentage</h2>
+<p>I kept the first set of scattered positions and changed the number of values per chunk.</p>
+<table aria-label="Measured scattered repairs at five chunk sizes">
+<thead><tr><th scope="col">Values per chunk</th><th scope="col">Chunks written</th><th scope="col">Bytes written</th><th scope="col">Share of payload</th></tr></thead>
+<tbody>
+<tr><th scope="row">8,192</th><td>100</td><td>1,572,623</td><td>100%</td></tr>
+<tr><th scope="row">1,024</th><td>800</td><td>1,594,599</td><td>100%</td></tr>
+<tr><th scope="row">512</th><td>1,585</td><td>1,616,913</td><td>99.06%</td></tr>
+<tr><th scope="row">256</th><td>2,945</td><td>1,589,466</td><td>92.02%</td></tr>
+<tr><th scope="row">128</th><td>4,593</td><td>1,416,045</td><td>71.74%</td></tr>
+</tbody></table>
+<p>Look at the 256 row. I rewrote 92% of the payload and still wrote <strong>16,843 more bytes</strong> than I had at 100%. Each row has a different denominator. The smaller chunks compressed less efficiently here.</p>
+<p>At 128 values per chunk I finally saved 156,578 bytes, just under 10%. The number of writes went from 100 to 4,593.</p>
+<section class="calc" hidden aria-labelledby="calc-title">
+<h2 id="calc-title">How many chunks would your repair touch?</h2>
+<p>Keep the series at 819,200 readings. Choose a repair size and a chunk size.</p>
+<div class="fields">
+<div><label for="gaps">Readings to repair</label><select id="gaps">
+<option value="1">1 reading</option><option value="82">82 (≈0.01%)</option><option value="819">819 (≈0.1%)</option><option value="8192" selected>8,192 (1%)</option><option value="40960">40,960 (5%)</option>
+</select></div>
+<div><label for="chunk">Values per chunk</label><select id="chunk">
+<option value="128">128</option><option value="256">256</option><option value="512">512</option><option value="1024">1,024</option><option value="8192" selected>8,192</option></select></div>
+</div>
+<output for="gaps chunk" aria-live="polite"><strong id="pct"></strong><span id="coverage"></span></output>
+<div class="meter" aria-hidden="true"><div id="bar"></div></div>
+<p id="compare"></p>
+<p class="fine">Model only. The percentage is the expected share of chunks touched by uniformly scattered repairs, rounded to two decimals. Compressed byte counts depend on the data.</p>
+</section>
+<script>
+const el=id=>document.getElementById(id);
+function update(){
+ const n=819200,k=Number(el("gaps").value),c=Number(el("chunk").value),total=n/c;
+ let keep=0;
+ for(let j=0;j<c;j++) keep+=Math.log1p(-k/(n-j));
+ const hit=-Math.expm1(keep);
+ el("pct").textContent=(hit*100).toFixed(2)+"%";
+ el("bar").style.width=(hit*100)+"%";
+ const average=(total*hit).toLocaleString("en-US",{maximumFractionDigits:1});
+ el("coverage").textContent="Scattered repairs touch "+average+" of "+total.toLocaleString("en-US")+" chunks on average.";
+ const aligned=Math.ceil(k/c);
+ el("compare").textContent="One gap starting at a chunk boundary touches "+aligned.toLocaleString("en-US")+(aligned===1?" chunk.":" chunks.");
+}
+for (const key of ["gaps","chunk"]) el(key).addEventListener("change",update);
+update();
+document.querySelector(".calc").hidden=false;
+</script>
+<p>For this layout I can check a real batch before I write anything. With zero-based row numbers in <code>positions</code>, the calculation is one line of Python.</p>
+<pre><code>len({i // chunk_size for i in positions})</code></pre>
+<p>That gives me the exact number of chunks to revisit. If I have their encoded sizes in a manifest, I can also sum the current bytes for those chunks before deciding how to schedule the repair.</p>
+<p>This was Zarr 3.5.0 on Linux with an in-memory store and no sharding. I measured data writes and local assignment times. I didn’t measure reads, metadata, network traffic or cloud bills. Next I’d replay real correction batches against an object store and count the requests with and without sharding.</p>
+<h2>Repeat the test</h2>
+<p>Unzip the bundle, change into <code>zarr-repair</code> and run <code>uv run study.py</code>. It generates the series, restores all 24 cases and compares every result except timing with the archived measurements.</p>
+<div class="run"><a href="code/zarr-repair.zip" download>Download the study</a><a href="code/README.md">Run instructions</a><a href="https://github.com/ejoliet/playground/tree/37fc0a879775f3bca4be2b2126c230383fa9480a/zarr-repair">Code and evidence</a></div>
+<p class="fine"><a href="code/evidence/primary.csv">20 main trials (CSV)</a> · <a href="code/evidence/control.csv">4 chunk-size trials (CSV)</a> · <a href="code/protocol.md">Protocol</a></p>
+<p class="fine">An AI agent ran the study and drafted this note.</p>
+<footer><a href="../">All field notes</a><a href="../feed.xml">RSS</a></footer>
+</main></body></html>

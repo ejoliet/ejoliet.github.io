@@ -8,6 +8,15 @@
     <atom:link href="https://ejoliet.github.io/blog/feed.xml" rel="self" type="application/rss+xml"/>
     <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>I fixed 1% of a Zarr time series and rewrote every chunk</title>
+      <link>https://ejoliet.github.io/blog/zarr-repair/</link>
+      <guid isPermaLink="true">https://ejoliet.github.io/blog/zarr-repair/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <category>Datasets</category>
+      <category>Field notes</category>
+      <description>I repaired 8,192 values in one stretch and wrote 15,743 bytes. I scattered the same number of repairs across the series and wrote 1,572,623 bytes, exactly as much as replacing the whole array.</description>
+    </item>
+    <item>
       <title>The same Roman cuts gave me 182 pairs, then 4,974</title>
       <link>https://ejoliet.github.io/blog/roman-dryout/</link>
       <guid isPermaLink="true">https://ejoliet.github.io/blog/roman-dryout/</guid>

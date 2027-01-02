@@ -1,5 +1,16 @@
 [
   {
+    "slug": "zarr-repair",
+    "title": "I fixed 1% of a Zarr time series and rewrote every chunk",
+    "date": "2027-01-01",
+    "categories": [
+      "Datasets",
+      "Field notes"
+    ],
+    "series": "Playground",
+    "summary": "I repaired 8,192 values in one stretch and wrote 15,743 bytes. I scattered the same number of repairs across the series and wrote 1,572,623 bytes, exactly as much as replacing the whole array."
+  },
+  {
     "slug": "gaia-json",
     "title": "I sent 1,000 Gaia IDs through JavaScript. Seven still found the same row.",
     "date": "2027-01-01",
